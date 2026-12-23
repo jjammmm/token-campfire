@@ -75,11 +75,13 @@ function Watch-Screen([int]$left, [int]$top, [int]$width, [int]$height, [int]$ti
   "$shots|$changes"
 }
 
-# 작업 표시줄이나 거기서 펼친 상자에서, 이름이 name에 맞는 단추의 한가운데 "가로|세로"
-function Find-Button([string]$name) {
+# 이름이 name에 맞는 단추나 메뉴 항목의 한가운데 "가로|세로". 작업 표시줄, 거기서 펼친 상자, program의 창에서 찾는다
+function Find-Button([string]$name, [string]$program) {
   $any = [Windows.Automation.Condition]::TrueCondition
-  $places = [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $any) |
-    Where-Object { $_.Current.ClassName -in 'Shell_TrayWnd', 'TopLevelWindowForOverflowXamlIsland' }
+  $programs = @(Get-Process $program -ErrorAction Ignore | ForEach-Object Id)
+  $places = [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $any) | Where-Object {
+    $_.Current.ClassName -in 'Shell_TrayWnd', 'TopLevelWindowForOverflowXamlIsland' -or $_.Current.ProcessId -in $programs
+  }
   foreach ($button in $places | ForEach-Object { $_.FindAll('Descendants', $any) }) {
     if ($button.Current.Name -notmatch $name) { continue }
     $box = $button.Current.BoundingRectangle

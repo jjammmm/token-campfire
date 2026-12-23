@@ -78,8 +78,9 @@ class App {
     check('앱을 끄면 남는 프로그램이 없다', await until(() => !users(this.home)));
   }
 
-  clean() {
+  async clean() {
     this.program.kill();
+    await until(() => !users(this.home)); // 쓰고 있는 파일은 지울 수 없다
     fs.rmSync(this.home, { recursive: true, force: true, maxRetries: 5 });
   }
 }
@@ -137,20 +138,23 @@ async function touch(app) {
 
 /** 작업 표시줄의 작은 모닥불로 숨기고, 앱을 다시 열어 불러낸다 */
 async function bar(app) {
-  const button = async name => (await hand('button', name)).split('|').filter(Boolean).map(Number);
-  const hidden = await button('Hidden Icons|숨겨진 아이콘');
-  if (hidden.length) await click('left', hidden);
+  const button = name =>
+    until(async () => {
+      const place = await hand('button', name, NAME);
+      return place && place.split('|').map(Number);
+    }, 3000);
+  await click('left', await button('Hidden Icons|숨겨진 아이콘'));
   const mini = await button(`${NAME}: 오늘`);
+  check('작업 표시줄에 작은 모닥불이 있다', !!mini);
   await hand('move', ...mini);
   await wait(1500);
   await shoot('작업 표시줄');
-  check('작업 표시줄에 작은 모닥불이 있다', mini.length, 2);
   await click('left', mini);
   await shoot('작업 표시줄 메뉴');
-  await app.choose('모닥불');
+  // 여기서 뜬 메뉴에는 방향키가 가지 않는다. 마우스로 고른다
+  await click('left', await button('모닥불 숨기기'));
   check('작은 모닥불을 눌러 숨길 수 있다', await until(async () => !(await app.find(NAME))));
-  const again = app.open();
-  const [code] = await once(again, 'exit');
+  const [code] = await once(app.open(), 'exit');
   check('숨긴 채로 앱을 다시 열면 나타난다', [code, !!(await until(() => app.find(NAME)))], [0, true]);
 }
 
@@ -189,7 +193,7 @@ for (const { scale, steps } of PASSES) {
     console.log('실패 시험이 멈춤 →', e.stack);
     await shoot(`${scale * 100}% 멈췄을 때`);
   }
-  app.clean();
+  await app.clean();
 }
 paper.kill();
 letGo();
