@@ -144,11 +144,20 @@ await Promise.all([
           }),
         'u:90',
       );
+      let finish;
+      await bench.act(
+        '적는 중에 들여다보면 아직 모른다',
+        () => {
+          finish = talk.unfinished(() => talk.step(61, 15, 3).spent(10, 61, 0, 70));
+        },
+        '',
+      );
+      await bench.act('다 적으면 안다', finish, 'u:70');
       await bench.act(
         '-wal 파일을 처음부터 다시 써서 크기가 그대로여도 안다',
         () => {
           talk.db.exec('PRAGMA wal_checkpoint(RESTART)');
-          talk.step(61, 14, 3);
+          talk.step(62, 14, 3);
         },
         'g',
       );

@@ -455,14 +455,31 @@ function look(p) {
   };
   const s = at(p);
   const w = s && p.endsWith('.db') ? at(`${p}-wal`) : null;
+  const live = w ? written(p) : '';
   return (
     s && {
       size: s.size,
       at: Math.max(s.mtimeMs, w?.mtimeMs ?? 0) / 1000,
-      sign: `${s.mtimeMs} ${s.size} ${w?.mtimeMs} ${w?.size}`,
-      live: !!w && fs.existsSync(`${p}-shm`),
+      sign: `${s.mtimeMs} ${s.size} ${live}`,
+      live: !!live,
     }
   );
+}
+function written(p) {
+  // SQLite는 다 적고 나서 곁의 -shm 파일 머리말을 고친다. -wal 파일이 커진 것만 보고 읽으면 아직 덜 적힌 것을 놓친다.
+  // 우리가 SQLite로 열어 둔 동안에는 부르지 않는다. 이 파일을 닫을 때 우리 쪽 잠금까지 풀린다
+  try {
+    const h = fs.openSync(`${p}-shm`, 'r');
+    try {
+      const b = Buffer.alloc(48);
+      fs.readSync(h, b, 0, b.length, 0);
+      return b.toString('latin1');
+    } finally {
+      fs.closeSync(h);
+    }
+  } catch {
+    return '';
+  }
 }
 function each(dir, end, see) {
   // 폴더 안의 아직 따라 읽지 않는 기록 파일들

@@ -161,6 +161,7 @@ export class Talk {
 
   close() {
     this.db.close();
+    if (this.shm) fs.closeSync(this.shm); // 먼저 닫으면 SQLite의 잠금까지 풀려 이 프로그램이 죽는다
   }
 
   /** 여러 가지를 한꺼번에 적는다 */
@@ -169,6 +170,25 @@ export class Talk {
     work(this);
     this.db.exec('COMMIT');
     return this;
+  }
+
+  /**
+   * 한꺼번에 적되, 다 적었다는 표시(-shm 파일의 머리말)는 아직 붙이지 않는다. 돌려준 함수를 부르면 붙는다.
+   * 진짜 SQLite도 내용을 디스크에 다 옮긴 뒤에야 표시를 붙여서, 그 사이에는 새 내용이 보이지 않는다
+   */
+  unfinished(work) {
+    this.shm ??= fs.openSync(`${this.file}-shm`, 'r+');
+    const read = () => {
+      const head = Buffer.alloc(96);
+      fs.readSync(this.shm, head, 0, head.length, 0);
+      return head;
+    };
+    const write = head => fs.writeSync(this.shm, head, 0, head.length, 0);
+    const before = read();
+    this.all(work);
+    const after = read();
+    write(before);
+    return () => write(after);
   }
 
   put(table, row) {
