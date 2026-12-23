@@ -2,7 +2,7 @@
   <img src="images/hero.png" width="800" alt="밤 숲에서 타는 픽셀 모닥불. 불이 점점 커져 불사조가 되고, 용이 되었다가 다시 작아진다.">
 </p>
 
-<h1 align="center">토큰 불멍</h1>
+<h1 align="center">토큰멍</h1>
 
 <p align="center">AI가 토큰을 쓰는 속도만큼 타오르는 픽셀 아트 모닥불</p>
 
@@ -110,4 +110,4 @@ AI에게 일을 맡기고 기다리는 동안 보는 모닥불입니다. 맥이�
 
 ---
 
-토큰 불멍은 개인이 만든 앱이고 Anthropic, OpenAI, Google과 관계가 없습니다. 제품 이름은 각 회사의 상표입니다.
+토큰멍은 개인이 만든 앱이고 Anthropic, OpenAI, Google과 관계가 없습니다. 제품 이름은 각 회사의 상표입니다.

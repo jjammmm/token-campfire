@@ -3,7 +3,7 @@ import { Menu, screen } from 'electron';
 import { DEFAULTS, DOTS } from '../../app/settings.js';
 import { answer, ask } from '../fake.mjs';
 import { check, until, wait } from '../kit.mjs';
-import { barText, pick, run, seen, write } from './kit.mjs';
+import { app, barText, pick, run, seen, write } from './kit.mjs';
 
 const menu = (...names) => pick(seen.menu, ...names);
 
@@ -48,8 +48,10 @@ run(async pet => {
   check('왼쪽 단추로 눌러도 메뉴가 뜬다', seen.popups.length === 1 && seen.popups[0] === seen.menu);
   write(ask('안녕'), answer('a', 9000, 'tool_use'));
   await until(() => barText());
+  const [speed, note] = seen.tip.split('\n');
   check(
-    '마우스를 올리면 뜨는 설명에 속도와 오늘 쓴 토큰이 있다',
-    /^[\d.]+k?\/s\n토큰 불멍: 오늘 [\d.]+k? 토큰$/.test(seen.tip) || seen.tip,
+    '마우스를 올리면 뜨는 설명에 속도와 앱 이름, 오늘 쓴 토큰이 있다',
+    [/^[\d.]+k?\/s$/.test(speed) || speed, note],
+    [true, `${app.name}: 오늘 9k 토큰`],
   );
 });

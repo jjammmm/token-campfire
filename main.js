@@ -1,4 +1,4 @@
-// 토큰 불멍: 창 둘, 기록 감시기, 화면 코드가 시키는 일을 맡는다.
+// 토큰멍: 창 둘, 기록 감시기, 화면 코드가 시키는 일을 맡는다.
 // 맥과 윈도우에서 다른 일은 system/에, 그림과 계산, 화면 코드는 app/에 있다.
 import os from 'node:os';
 import path from 'node:path';

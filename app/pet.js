@@ -202,7 +202,7 @@ function bar(force) {
   main.call('bar', {
     fire: { level: levelOf(burner.rate, settings.full), t: fire.t, mood: fire.mood },
     text,
-    note: `토큰 불멍: 오늘 ${short(burner.today)} 토큰`,
+    note: `오늘 ${short(burner.today)} 토큰`,
     items: pack(items()),
   });
 }

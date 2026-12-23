@@ -54,6 +54,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: 토큰 불멍 윈도우용
-          path: dist/토큰 불멍
+          name: 토큰멍 윈도우용
+          path: dist/토큰멍
           retention-days: 7 # 앱이 커서 오래 두면 무료로 쓰는 자리가 찬다

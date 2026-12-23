@@ -1,4 +1,4 @@
-// 윈도우용 앱(dist/토큰 불멍/): 받아 둔 Electron을 복사해 코드를 넣고, 실행 파일의 이름과 아이콘을 바꾼다
+// 윈도우용 앱(dist/토큰멍/): 받아 둔 Electron을 복사해 코드를 넣고, 실행 파일의 이름과 아이콘을 바꾼다
 import fs from 'node:fs';
 import path from 'node:path';
 import { Data, NtExecutable, NtExecutableResource, Resource } from 'resedit';

@@ -1,4 +1,4 @@
-// 맥용 앱(dist/토큰 불멍.app): 받아 둔 Electron을 복사해 이름표, 아이콘, 코드를 넣고 이 맥에서 쓸 서명을 한다
+// 맥용 앱(dist/토큰멍.app): 받아 둔 Electron을 복사해 이름표, 아이콘, 코드를 넣고 이 맥에서 쓸 서명을 한다
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

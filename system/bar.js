@@ -1,5 +1,5 @@
 // 메뉴 막대(맥)나 작업 표시줄(윈도우)에 놓는 작은 모닥불: 그림, 글자, 메뉴
-import { Menu, Tray, nativeImage } from 'electron';
+import { Menu, Tray, app, nativeImage } from 'electron';
 import { mini } from '../app/art/mini.js';
 
 const STEPS = 8; // 불의 세기와 몸짓을 저마다 여덟 가지로 그린다
@@ -35,7 +35,7 @@ export class Bar {
       this.system.dressTray(this.tray);
     }
     this.tray.setImage(image);
-    this.system.caption(this.tray, text, note);
+    this.system.caption(this.tray, text, `${app.name}: ${note}`);
     this.setMenu(items);
   }
 
