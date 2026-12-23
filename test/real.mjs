@@ -1,5 +1,5 @@
 // 만들어 둔 앱(npm run pack)을 켜고 진짜 마우스로 눌러 본다 (npm run test:real). 윈도우에서만 되고, 깃허브의 윈도우 컴퓨터가 돌린다.
-// 배율이 100%인 화면과 150%인 화면에서 차례로 해 본다. 눈으로 볼 사진은 dist/shots에 남는다
+// 화면 배율을 100%, 125%, 150%로 바꿔 가며 해 본다. 눈으로 볼 사진은 dist/shots에 남는다
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
@@ -195,27 +195,23 @@ async function everywhere(app) {
   await wait(1000);
 }
 
-/** 컴퓨터가 바빠 앱이 한동안 답하지 못하면 윈도우가 마우스 소식을 말없이 끊는다. 그래도 곧 다시 누를 수 있어야 한다 */
+/** 컴퓨터가 바빠 앱이 한동안 답하지 못해도 곧바로 다시 누를 수 있다. 윈도우는 답이 늦는 앱에 마우스 소식을 끊는다고 한다 */
 async function freeze(app) {
   const { pid } = app.program;
   await hand('pause', pid);
-  for (let i = 0; i < 20; i++) await hand('move', 200 + i, 300);
+  for (let i = 0; i < 20; i++) await hand('move', 200 + i, 300); // 움직일 때마다 윈도우가 0.3초씩 답을 기다린다
   await hand('resume', pid);
   await wait(1000);
   const { length } = await windowsOf(NAME);
-  const start = Date.now();
-  const back = await until(async () => {
-    await hand('move', 200, 300);
-    await click('right', await app.coal());
-    return app.hasMenu(length);
-  }, 30e3);
-  check(`한동안 멈췄던 뒤에도 불을 누를 수 있다 (${Math.round((Date.now() - start) / 1000)}초 뒤)`, back);
+  await click('right', await app.coal());
+  check('한동안 멈췄던 뒤에도 불을 누를 수 있다', await app.hasMenu(length));
   await hand('keys', '{ESC}');
   await wait(500);
 }
 
 const PASSES = [
   { scale: 1, steps: [touch, bar, login, everywhere, freeze] },
+  { scale: 1.25, steps: [touch] },
   { scale: 1.5, steps: [touch] },
 ];
 

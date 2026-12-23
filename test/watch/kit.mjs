@@ -24,7 +24,7 @@ const brief = ([kind, ...rest]) => {
 
 class Bench {
   constructor() {
-    this.home = fs.mkdtempSync(path.join(os.tmpdir(), 'fire-'));
+    this.home = fs.mkdtempSync(path.join(os.tmpdir(), '불 멍-')); // 사용자 폴더 이름에 한글이나 빈칸이 있는 컴퓨터도 많다
     this.claude = this.at('.claude/projects/p/a.jsonl');
     this.codex = this.at('.codex/sessions/2026/12/22/rollout-a.jsonl');
     this.gemini = this.at('.gemini/tmp/p/chats/session-a.jsonl');
