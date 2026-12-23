@@ -17,7 +17,6 @@ public static class Desk {
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Box box);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
-  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(int what, int x, int y, int data, IntPtr more);
 
   static string Title(IntPtr window) {
@@ -45,6 +44,37 @@ public static class Desk {
 '@
 
 $buttons = @{ left = 2, 4; right = 8, 16 } # 누를 때와 뗄 때의 번호
+
+# 진짜 마우스처럼 신호를 보내 움직인다. 자리는 화면의 너비와 높이를 65536으로 나눈 눈금으로 적는다
+function Move-Mouse([int]$x, [int]$y) {
+  $screen = [Windows.Forms.SystemInformation]::PrimaryMonitorSize
+  $across = [Math]::Floor($x * 65536 / $screen.Width) + 1
+  $down = [Math]::Floor($y * 65536 / $screen.Height) + 1
+  [Desk]::mouse_event(0x8001, $across, $down, 0, 0)
+}
+
+# 화면의 한 곳을 time밀리초 동안 거듭 찍어 "찍은 수|앞의 것과 달라진 수"
+function Watch-Screen([int]$left, [int]$top, [int]$width, [int]$height, [int]$time) {
+  $image = [Drawing.Bitmap]::new($width, $height)
+  $brush = [Drawing.Graphics]::FromImage($image)
+  $all = [Drawing.Rectangle]::new(0, 0, $width, $height)
+  $bytes = [byte[]]::new($width * $height * 4)
+  $was = ''
+  $shots = $changes = 0
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  while ($clock.ElapsedMilliseconds -lt $time) {
+    $brush.CopyFromScreen($left, $top, 0, 0, $image.Size)
+    $bits = $image.LockBits($all, 'ReadOnly', 'Format32bppArgb')
+    [Runtime.InteropServices.Marshal]::Copy($bits.Scan0, $bytes, 0, $bytes.Length)
+    $image.UnlockBits($bits)
+    $now = [Convert]::ToHexString([Security.Cryptography.MD5]::HashData($bytes))
+    $shots += 1
+    if ($was -and $now -ne $was) { $changes += 1 }
+    $was = $now
+  }
+  "$shots|$changes"
+}
+
 $utf8 = [Text.UTF8Encoding]::new($false)
 $orders = [IO.StreamReader]::new([Console]::OpenStandardInput(), $utf8)
 [Console]::OutputEncoding = $utf8
@@ -53,13 +83,14 @@ while ($null -ne ($line = $orders.ReadLine())) {
   $what = ($line -split "`t")[0]
   $with = @($line -split "`t" | Select-Object -Skip 1)
   $said = switch ($what) {
-    'move' { [Desk]::SetCursorPos($with[0], $with[1]) }
+    'move' { Move-Mouse @with }
     'down' { [Desk]::mouse_event($buttons[$with[0]][0], 0, 0, 0, 0) }
     'up' { [Desk]::mouse_event($buttons[$with[0]][1], 0, 0, 0, 0) }
     'keys' { [Windows.Forms.SendKeys]::SendWait($with[0]) }
     'front' { [Desk]::Front() }
     'windows' { [Desk]::Windows(@(Get-Process $with[0] -ErrorAction Ignore | ForEach-Object Id)) }
     'about' { (Get-Item $with[0]).VersionInfo | ForEach-Object { "$($_.FileDescription)|$($_.ProductVersion)" } }
+    'watch' { Watch-Screen @with }
     'icon' { [Drawing.Icon]::ExtractAssociatedIcon($with[0]).ToBitmap().Save($with[1]) }
     'shoot' {
       $size = [Windows.Forms.SystemInformation]::VirtualScreen.Size

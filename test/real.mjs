@@ -54,6 +54,9 @@ const windows = async () =>
     });
 const find = async title => (await windows()).find(win => win.title === title);
 
+/** 창이 차지하는 자리: 왼쪽, 위, 너비, 높이 */
+const boxOf = ({ left, top, right, bottom }) => [left, top, right - left, bottom - top];
+
 /** 숯이 있는 자리 */
 const coal = ({ left, right, top }) => [Math.round((left + right) / 2), top + (FLOOR - 2) * DEFAULTS.dot];
 
@@ -81,6 +84,11 @@ async function test(app) {
   write(ask('안녕'), answer('a', 9000, 'tool_use'));
   await wait(4000);
   await shoot('1 모닥불');
+  {
+    const [seen, changed] = (await hand('watch', ...boxOf(pet), 3000)).split('|').map(Number);
+    const each = count => Math.round(count / 3);
+    check(`불이 움직인다: 화면이 초당 ${each(changed)}번 바뀐다 (${each(seen)}번 찍음)`, each(changed) >= 12);
+  }
 
   await click('left', [pet.left + 10, pet.top + 10]);
   check('빈 곳을 누르면 뒤에 있는 앱이 눌린다', await hand('front'), '다른 앱');

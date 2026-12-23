@@ -1,5 +1,5 @@
-# 깃허브가 빌려주는 윈도우 컴퓨터에서 시험하고 윈도우용 앱을 만든다.
-# 만든 앱과 화면 사진은 실행 결과의 맨 아래(Artifacts)에 붙는다. 하나가 실패해도 나머지는 해 본다
+# 깃허브가 빌려주는 윈도우 컴퓨터 세 대가 나란히 시험하고 윈도우용 앱을 만든다.
+# 만든 앱과 화면 사진은 실행 결과의 맨 아래(Artifacts)에 붙는다
 name: 윈도우용 앱
 on:
   push:
@@ -11,24 +11,40 @@ concurrency:
   group: windows # 새로 올리면 하던 것은 그만둔다
   cancel-in-progress: true
 jobs:
-  windows:
+  test:
+    name: 감시기, 규칙, 그림
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - &code
+        uses: actions/checkout@v7
+      - &node
+        uses: actions/setup-node@v7
         with:
           node-version: 25
           cache: npm
-      - run: npm ci
+      - &parts
+        run: npm ci
       - run: npm test
-        if: ${{ !cancelled() }}
+  app:
+    name: 앱의 동작
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - *code
+      - *node
+      - *parts
       - run: npm run test:app
-        if: ${{ !cancelled() }}
+  pack:
+    name: 앱 만들고 진짜 마우스로 눌러 보기
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - *code
+      - *node
+      - *parts
       - run: npm run pack
-        if: ${{ !cancelled() }}
       - run: npm run test:real
-        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
