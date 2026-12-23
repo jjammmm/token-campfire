@@ -71,7 +71,8 @@ function whereIsPet() {
 function openSpeeds() {
   if (!speeds) {
     const area = areaOfCursor();
-    const [width, height] = [564, 556];
+    const width = 564;
+    const height = Math.min(556, area.height); // 화면이 더 낮으면 창 안에서 굴려 본다
     speeds = new BrowserWindow({
       width,
       height,

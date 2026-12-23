@@ -24,6 +24,13 @@ body {
   cursor: default;
 }
 
+/* 화면이 낮아 창이 줄어들었을 때 */
+@media (max-height: 540px) {
+  body {
+    overflow: auto;
+  }
+}
+
 /* 창의 제목. 이 자리를 잡고 창을 옮긴다 */
 h1 {
   position: fixed;
