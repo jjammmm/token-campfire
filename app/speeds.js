@@ -2,6 +2,7 @@
 // 정한 값은 저장소를 거쳐 화면 위의 모닥불(pet.js)에 바로 전해진다.
 import { Campfire } from './art/fire.js';
 import { Forest } from './art/forest.js';
+import { paste } from './art/kit.js';
 import { levelOf, perSec } from './burn.js';
 import { FPS } from './hearth.js';
 import { DEFAULTS, SPEEDS, SPEED_MAX, SPEED_MIN, Settings, nudge, readSpeed } from './settings.js';
@@ -33,8 +34,7 @@ function burn(frames) {
     for (let i = 0; i < frames; i++) fire.step(1 / FPS);
     fire.draw(frames / FPS);
   }
-  const dots = new Uint8ClampedArray(forest.paint(three).buffer);
-  scene.getContext('2d').putImageData(new ImageData(dots, forest.w, forest.h), 0, 0);
+  paste(forest.paint(three), scene);
 }
 
 function dress() {

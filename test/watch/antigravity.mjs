@@ -145,13 +145,21 @@ await Promise.all([
         'u:90',
       );
       await bench.act(
+        '-wal 파일을 처음부터 다시 써서 크기가 그대로여도 안다',
+        () => {
+          talk.db.exec('PRAGMA wal_checkpoint(RESTART)');
+          talk.step(61, 14, 3);
+        },
+        'g',
+      );
+      await bench.act(
         '앞으로 되돌린 대화',
         () =>
           talk.all(() => {
             talk.db.exec('DELETE FROM steps WHERE idx > 5; DELETE FROM gen_metadata WHERE idx > 2');
             talk.step(6, 14, 3).step(7, 15, 3).spent(3, 7, 0, 410, { id: 'new-reply' });
           }),
-        'u:410',
+        'u:410 i',
       );
       let was;
       await bench.act(

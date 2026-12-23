@@ -1,5 +1,6 @@
 // 감시기 시험들이 함께 쓰는 것: 묶음마다 가짜 집과 감시기를 하나씩 두고, 기록을 덧붙이며 나오는 신호를 본다
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -51,9 +52,10 @@ class Bench {
     await wait(1500);
   }
 
-  stop() {
+  async stop() {
     this.watcher.kill();
-    fs.rmSync(this.home, { recursive: true });
+    await once(this.watcher, 'exit'); // 윈도우에서는 열려 있는 파일을 지울 수 없다
+    fs.rmSync(this.home, { recursive: true, maxRetries: 5 });
   }
 
   check(name, is, want) {
@@ -99,6 +101,6 @@ export async function group(title, before, live) {
   before(bench);
   await bench.start();
   await live(bench);
-  bench.stop();
+  await bench.stop();
   console.log([`[${title}]`, ...bench.said].join('\n'));
 }

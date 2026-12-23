@@ -1,7 +1,7 @@
 // 한도와 쉬는 불: 다 쓰면 재, 풀리면 불사조, 오래 쉬면 꺼진 불
 import { answer, ask, notice } from '../fake.mjs';
 import { check, until, wait } from '../kit.mjs';
-import { pick, run, seen, write } from './kit.mjs';
+import { barText, pick, run, seen, write } from './kit.mjs';
 
 const calm = 'hearth.burner.clear(); hearth.burner.rate = 0';
 
@@ -15,7 +15,7 @@ run(async pet => {
   await pet.js(calm);
   check('한도를 다 쓰면 재가 된다', !!(await pet.when(s => s.mood === 'ash')));
   check('재 위에 남은 시간이 뜬다', !!(await pet.when(s => /^⌛(2h 0|1h 59)m$/.test(s.say))));
-  check('메뉴 막대에도 남은 시간', await until(() => /^ (2h 0|1h 59)m$/.test(seen.title)));
+  check('메뉴 막대에도 남은 시간', await until(() => /^(2h 0|1h 59)m$/.test(barText())));
   const was = await pet.js('hearth.spirit.flow');
   await wait(500);
   check(

@@ -69,7 +69,8 @@ const both = names('console performance setTimeout clearTimeout setInterval clea
 const node = { ...both, ...names('process') };
 const browser = {
   ...both,
-  ...names('window document localStorage matchMedia ImageData ResizeObserver getComputedStyle'),
+  ...names('window document localStorage matchMedia devicePixelRatio'),
+  ...names('ImageData ResizeObserver getComputedStyle'),
 };
 
 export default [

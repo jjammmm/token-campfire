@@ -1,4 +1,7 @@
-// 시험들이 함께 쓰는 것: 확인하고 한 줄로 적기, 기다리기
+// 시험들이 함께 쓰는 것: 확인하고 한 줄로 적기, 기다리기, 나란히 돌리기, 남은 프로그램 찾기
+import { spawnSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 export { wait };
@@ -18,4 +21,29 @@ export async function until(ask, ms = 8000) {
     if (got) return got;
   }
   return false;
+}
+
+/**
+ * 일마다 run을 부르고 결과를 모은다. 하나가 끝나면 다음 것을 한다.
+ * 코어가 적은 컴퓨터에서 한꺼번에 돌리면 서로 느려져 시험이 틀어지니, 코어 둘에 하나씩만 돌린다
+ */
+export async function together(jobs, run) {
+  const left = [...jobs];
+  const results = [];
+  const lane = async () => {
+    while (left.length) results.push(await run(left.shift()));
+  };
+  const lanes = Math.max(1, Math.floor(os.availableParallelism() / 2));
+  await Promise.all(Array.from({ length: lanes }, lane));
+  return results;
+}
+
+/** 그 집 폴더의 자료를 쓰고 있는 프로그램들의 번호. 없으면 빈 글자 */
+export function users(home) {
+  const name = path.basename(home);
+  const windows = `Get-CimInstance Win32_Process |
+    Where-Object { $_.CommandLine -like '*${name}*' -and $_.ProcessId -ne $PID } | ForEach-Object ProcessId`;
+  const [command, ...args] =
+    process.platform === 'win32' ? ['powershell', '-NoProfile', '-Command', windows] : ['pgrep', '-f', name];
+  return spawnSync(command, args).stdout.toString().trim();
 }

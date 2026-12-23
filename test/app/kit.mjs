@@ -1,4 +1,4 @@
-// Electron 안에서 도는 시험들이 함께 쓰는 것: 맥 기능을 엿보도록 바꿔 놓고 main.js를 켠 뒤, 창과 메뉴를 다룬다
+// Electron 안에서 도는 시험들이 함께 쓰는 것: 운영체제에 시키는 일을 엿보도록 바꿔 놓고 main.js를 켠 뒤, 창과 메뉴를 다룬다
 import fs from 'node:fs';
 import path from 'node:path';
 import { BrowserWindow, Menu, Tray, app, shell } from 'electron';
@@ -8,11 +8,22 @@ import { result, until, wait } from '../kit.mjs';
 
 export { app };
 export const home = process.env.FIRE_HOME;
+const windows = (process.env.FIRE_SYSTEM ?? process.platform) === 'win32';
+if (windows) app.dock?.hide(); // 맥에서 윈도우용 코드를 시험할 때 독에 나타나지 않게
 
 // ─────────────────────────── 엿보기
 
-/** main.js가 맥에 시킨 일들 */
-export const seen = { tray: null, title: '', menu: null, popups: [], ignore: [], opened: [] };
+/** main.js가 운영체제에 시킨 일들 */
+export const seen = {
+  tray: null,
+  image: null,
+  title: '',
+  tip: '',
+  menu: null,
+  popups: [],
+  ignore: [],
+  opened: [],
+};
 
 /** 가짜 로그인 항목. 진짜는 건드리지 않는다. next는 켜 달라고 했을 때 될 상태 */
 export const loginItem = { status: 'not-registered', next: 'enabled' };
@@ -24,20 +35,28 @@ function spy(type, method, note, pass = true) {
     return pass ? was.apply(this, args) : undefined;
   };
 }
-spy(Tray, 'setImage', tray => {
+spy(Tray, 'setImage', (tray, image) => {
   seen.tray = tray;
+  seen.image = image;
 });
 spy(Tray, 'setTitle', (_, title) => {
   seen.title = title;
 });
+spy(Tray, 'setToolTip', (_, tip) => {
+  seen.tip = tip;
+});
 spy(Tray, 'setContextMenu', (_, menu) => {
   seen.menu = menu;
 });
+spy(Tray, 'popUpContextMenu', () => seen.popups.push(seen.menu), false);
 spy(Menu, 'popup', menu => seen.popups.push(menu), false);
 spy(BrowserWindow, 'setIgnoreMouseEvents', (_, on) => seen.ignore.push(on));
 for (const show of ['show', 'showInactive']) spy(BrowserWindow, show, win => win.setOpacity(0));
 app.focus = () => {}; // 시험하는 동안 쓰던 앱을 가리지 않는다
-app.getLoginItemSettings = () => ({ status: loginItem.status });
+app.getLoginItemSettings = () => ({
+  status: loginItem.status, // 맥
+  executableWillLaunchAtLogin: loginItem.status === 'enabled', // 윈도우
+});
 app.setLoginItemSettings = ({ openAtLogin }) => {
   loginItem.status = openAtLogin ? loginItem.next : 'not-registered';
 };
@@ -59,10 +78,11 @@ export function mouse(win, type, [x, y], more = {}) {
   win.webContents.sendInputEvent({ type, x, y, globalX: b.x + x, globalY: b.y + y, ...more });
 }
 
-/** 창을 찍어 투명도를 읽는다. x, y는 0~1. 아직 그려지지 않았으면 기다린다 */
+/** 창을 찍어 투명도를 읽는다. x, y는 0~1. 아직 그려지지 않았거나 찍지 못했으면 다시 찍는다 */
 export const alphaOf = win =>
   until(async () => {
-    const image = await win.webContents.capturePage();
+    const image = await win.webContents.capturePage().catch(() => null);
+    if (!image) return null;
     const { width, height } = image.getSize();
     const dots = image.toBitmap();
     const scale = Math.sqrt(dots.length / 4 / width / height);
@@ -106,9 +126,21 @@ class Pet {
 
 // ─────────────────────────── 메뉴
 
+/** 메뉴 막대에 뜬 글자. 윈도우에서는 마우스를 올리면 뜨는 설명의 첫 줄이다 */
+export const barText = () => (windows ? (/^(.*)\n/.exec(seen.tip)?.[1] ?? '') : seen.title.trim());
+
 /** 메뉴에서 이름이 names로 시작하는 항목을 따라 들어간다 */
 export const pick = (menu, ...names) =>
   names.reduce((at, name) => (at?.submenu ?? at)?.items.find(item => item.label.startsWith(name)), menu);
+
+/** '로그인할 때 자동으로 켜기'를 누르고, 로그인 항목이 status로, 체크 표시가 on으로 바뀌었는지 본다 */
+export async function toggleLogin(status, on) {
+  const auto = () => pick(seen.menu, '로그인할 때');
+  auto().click();
+  const changed = await until(() => loginItem.status === status);
+  await wait(300);
+  return !!changed && auto().checked === on;
+}
 
 // ─────────────────────────── 기록
 
@@ -118,7 +150,7 @@ export const write = (...lines) => add(path.join(home, '.claude/projects/p/s.jso
 // ─────────────────────────── 시험 하나를 돌리고 메뉴로 끈다
 
 /**
- * claude가 false이면 어떤 AI의 기록 폴더도 없는 맥에서 시작한다.
+ * claude가 false이면 어떤 AI의 기록 폴더도 없는 컴퓨터에서 시작한다.
  * 부르는 쪽에서 await하지 않는다: Electron은 첫 파일이 끝까지 실행된 다음에야 준비(ready)된다
  */
 export async function run(test, { claude = true } = {}) {

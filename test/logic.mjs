@@ -214,6 +214,11 @@ const store = (saved = {}) => {
     [null, true].map(login => !!find(menuOf({ ...state, login }, act), '로그인할 때 자동으로 켜기')),
     [false, true],
   );
+  check(
+    '메뉴 막대 숫자는 글자를 놓을 수 있을 때만 나온다',
+    [false, true].map(barText => !!find(menuOf({ ...state, barText }, act), '메뉴 막대 숫자')),
+    [false, true],
+  );
 }
 
 process.exit(result.bad ? 1 : 0);

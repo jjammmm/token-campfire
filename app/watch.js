@@ -1,5 +1,5 @@
 // 토큰 불멍의 기록 감시기.
-// Codex, Claude Code, Gemini CLI, Antigravity가 이 맥에 남기는 기록에서 "일하는 중인지", "출력 토큰 수", "한도가 풀리는 시각"만 뽑아 한 줄씩 내보낸다.
+// Codex, Claude Code, Gemini CLI, Antigravity가 이 컴퓨터에 남기는 기록에서 "일하는 중인지", "출력 토큰 수", "한도가 풀리는 시각"만 뽑아 한 줄씩 내보낸다.
 // 대화 내용, 파일 이름, 프로젝트 이름은 내보내지 않는다. 기록을 고치지도, 인터넷에 접속하지도 않는다.
 //
 // 내보내는 줄 (칸은 탭으로 나눈다. 도구는 x = Codex, c = Claude Code, g = Gemini CLI, a = Antigravity, 시각은 초)

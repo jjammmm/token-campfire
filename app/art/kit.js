@@ -47,3 +47,9 @@ export function ink(hex) {
 export const inks = (...list) => list.map(ink);
 
 export const OUTLINE = '#2b0f14'; // 모든 그림이 같은 외곽선을 쓴다
+
+/** 다 그린 버퍼를 같은 크기의 캔버스에 옮긴다 */
+export function paste(px, canvas) {
+  const bytes = new Uint8ClampedArray(px.buffer);
+  canvas.getContext('2d').putImageData(new ImageData(bytes, canvas.width, canvas.height), 0, 0);
+}

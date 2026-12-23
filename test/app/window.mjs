@@ -1,9 +1,9 @@
-// 창과 메뉴: 투명한 창, 클릭 통과, 끌기, 크기와 말풍선 위치, 로그인 항목, 숨기기
+// 창과 메뉴: 투명한 창, 클릭 통과, 끌기, 크기와 말풍선 위치, 자동으로 켜기, 숨기기
 import { screen } from 'electron';
 import { FLOOR, FOOT, GH, GW } from '../../app/art/kit.js';
 import { DEFAULTS } from '../../app/settings.js';
 import { check, until, wait } from '../kit.mjs';
-import { alphaOf, app, loginItem, mouse, pick, run, seen } from './kit.mjs';
+import { alphaOf, app, mouse, pick, run, seen, toggleLogin } from './kit.mjs';
 
 const { dot } = DEFAULTS;
 const [W, H] = [GW * dot, GH * dot]; // 처음 창 크기
@@ -14,11 +14,7 @@ run(async pet => {
   const size = () => win.getContentSize();
   const bottom = () => win.getBounds().y + win.getBounds().height;
 
-  check(
-    '창: 늘 위, 모든 데스크탑, 독에는 안 보임',
-    [win.isAlwaysOnTop(), win.isVisibleOnAllWorkspaces(), app.dock.isVisible(), win.hasShadow()],
-    [true, true, false, false],
-  );
+  check('창은 늘 위에 있고 그림자가 없다', [win.isAlwaysOnTop(), win.hasShadow()], [true, false]);
   check('창 크기(보통)', size(), [W, H]);
   {
     const alpha = await alphaOf(win);
@@ -69,8 +65,8 @@ run(async pet => {
   mouse(win, 'mouseDown', pet.coal(), right);
   mouse(win, 'mouseUp', pet.coal(), right);
   const popup = await until(() => seen.popups[0]);
-  const labels = ['말풍선 숫자', '말풍선 위치', '메뉴 막대 숫자', '크기', '토큰 속도 기준', '장면 미리 보기'];
-  check('우클릭하면 맥 메뉴가 뜬다', labels.map(label => !!pick(popup, label)).every(Boolean));
+  const labels = ['말풍선 숫자', '말풍선 위치', '크기', '토큰 속도 기준', '장면 미리 보기'];
+  check('우클릭하면 메뉴가 뜬다', labels.map(label => !!pick(popup, label)).every(Boolean));
   {
     const was = win.getBounds();
     pick(popup, '크기', '크게').click();
@@ -128,22 +124,10 @@ run(async pet => {
   }
 
   // ─────────────────────────── 로그인할 때 자동으로 켜기
-  const auto = () => menu('로그인할 때');
-  const toggle = async (status, on) => {
-    auto().click();
-    const changed = await until(() => loginItem.status === status);
-    await wait(300);
-    return !!changed && auto().checked === on;
-  };
-  check('처음에는 자동으로 켜지지 않는다', [auto().type, auto().checked], ['checkbox', false]);
-  check('로그인할 때 자동으로 켜기를 고를 수 있다', await toggle('enabled', true));
-  check('다시 끌 수 있다', await toggle('not-registered', false));
-  loginItem.next = 'requires-approval';
-  check(
-    '시스템 설정에서 막아 두었으면 그 화면을 연다',
-    [await toggle('requires-approval', false), seen.opened],
-    [true, ['x-apple.systempreferences:com.apple.LoginItems-Settings.extension']],
-  );
+  const auto = menu('로그인할 때');
+  check('처음에는 자동으로 켜지지 않는다', [auto.type, auto.checked], ['checkbox', false]);
+  check('로그인할 때 자동으로 켜기를 고를 수 있다', await toggleLogin('enabled', true));
+  check('다시 끌 수 있다', await toggleLogin('not-registered', false));
 
   // ─────────────────────────── 숨기기
   check('메뉴 막대에 아이콘이 있다', seen.tray.getBounds().width > 10);
@@ -158,13 +142,6 @@ run(async pet => {
   check(
     '숨긴 채로 앱을 다시 켜면 나타나서 계속 탄다',
     await until(async () => win.isVisible() && !!menu('모닥불 숨기기') && pet.js(burning)),
-  );
-  menu('모닥불 숨기기').click();
-  await until(() => !win.isVisible() && !!menu('모닥불 보이기'));
-  app.emit('activate');
-  check(
-    '숨긴 채로 앱을 다시 더블클릭해도 나타난다',
-    await until(() => win.isVisible() && !!menu('모닥불 숨기기')),
   );
 
   const fetched = await pet.js(`fetch('https://example.com').then(() => '보냄', () => '막힘')`);

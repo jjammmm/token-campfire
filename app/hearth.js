@@ -9,7 +9,7 @@ const HOVER = 900; // 마우스가 멈춘 뒤에도 말풍선을 남겨 두는 �
 const isBeast = kind => kind === 'phoenix' || kind === 'dragon';
 
 export class Hearth {
-  /** calm()은 맥에서 '동작 줄이기'를 켰는지 */
+  /** calm()은 운영체제에서 '동작 줄이기'를 켰는지 */
   constructor(fire, settings, calm = () => false) {
     this.fire = fire;
     this.settings = settings;
@@ -148,7 +148,7 @@ export class Hearth {
   draw(dt, now) {
     const { fire } = this;
     if (this.calm()) {
-      // 움직임을 줄인 맥에서는 1.5초마다 한 장면씩 넘긴다
+      // 움직임을 줄인 컴퓨터에서는 1.5초마다 한 장면씩 넘긴다
       if (now - this.stillAt < 1500 && fire.mood === this.stillMood) return false;
       this.stillAt = now;
       this.stillMood = fire.mood;

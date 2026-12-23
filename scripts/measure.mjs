@@ -11,10 +11,9 @@ function one({ level, seed, seconds }) {
   const frames = (seconds + SETTLE) * 24;
   let sum = 0;
   let count = 0;
-  let busy = 0;
+  const start = process.threadCpuUsage(); // 다른 프로그램에 밀려 기다린 시간은 세지 않는다
   fire.level = level;
   for (let i = 0; i < frames; i++) {
-    const t = performance.now();
     fire.step(1 / 24);
     if (i % 3 === 0) {
       fire.draw();
@@ -23,9 +22,9 @@ function one({ level, seed, seconds }) {
         count++;
       }
     }
-    busy += performance.now() - t;
   }
-  return { level, area: sum / count, ms: busy / frames };
+  const { user, system } = process.threadCpuUsage(start);
+  return { level, area: sum / count, ms: (user + system) / 1000 / frames };
 }
 
 /** 세기마다 { level, area 평균 넓이, ms 한 장 계산에 걸린 시간 } */

@@ -1,7 +1,7 @@
 // 브라우저로 보는 미리보기: 밤 숲이나 작업 화면 위에서 앱과 같은 모닥불이 탄다. npm run preview로 연다.
 import { Campfire } from '../app/art/fire.js';
 import { Forest } from '../app/art/forest.js';
-import { GH, clamp } from '../app/art/kit.js';
+import { GH, clamp, paste } from '../app/art/kit.js';
 import { mini } from '../app/art/mini.js';
 import { levelOf, perSec, rateOf, short } from '../app/burn.js';
 import { FPS, Hearth } from '../app/hearth.js';
@@ -40,8 +40,7 @@ function build() {
 
 function paint() {
   if (!forest || scene.hidden) return;
-  const dots = new Uint8ClampedArray(forest.paint([fire]).buffer);
-  scene.getContext('2d').putImageData(new ImageData(dots, forest.w, forest.h), 0, 0);
+  paste(forest.paint([fire]), scene);
 }
 
 // ─────────────────────────── 조절판
@@ -119,7 +118,7 @@ function report() {
   $('rate').querySelector('b').textContent = fire.say.replace('⌛', '');
   $('rate').querySelector('span').textContent = NAMES[state] ?? SIZES.find(([to]) => L < to)[1];
   $('miniRate').textContent = burner.rate ? perSec(burner.rate) : '';
-  mini($('mini').getContext('2d'), L, fire.t, fire.mood);
+  paste(mini(L, fire.t, fire.mood), $('mini'));
   if (playing || document.activeElement !== slider) slider.value = Math.round(L * 100);
   slider.setAttribute('aria-valuetext', `초당 ${Math.round(burner.rate)}토큰`);
 }

@@ -1,4 +1,5 @@
-// Codex의 기록: 시작과 끝, 옛 형식과 새 형식의 토큰, 도구, 한도
+// Codex의 기록: 시작과 끝, 옛 형식과 새 형식의 토큰, 파일을 열어 둔 채로 적을 때, 도구, 한도
+import fs from 'node:fs';
 import { wait } from '../kit.mjs';
 import { add, codex as line, count, event, now, sec } from '../fake.mjs';
 import { EARLIER, group } from './kit.mjs';
@@ -34,6 +35,26 @@ await Promise.all([
       );
       await wait(4200);
       bench.check('실행 중 새로 생긴 새 형식 파일', bench.seen(t), 'g u:210 w');
+    },
+  ),
+
+  group(
+    'Codex: 오래된 대화를 이어서 할 때',
+    ({ codex }) => {
+      const longAgo = EARLIER - 30 * 864e5;
+      add(codex, line('session_meta', { id: 'a' }, longAgo), count(500, 250, { t: longAgo }));
+      fs.utimesSync(codex, sec(longAgo), sec(longAgo));
+    },
+    async bench => {
+      // Codex는 파일을 닫지 않고 계속 적는다. 윈도우에서는 그동안 고친 시각이 늦게 바뀔 수 있다
+      const file = fs.openSync(bench.codex, 'a');
+      const write = (...lines) => fs.writeSync(file, lines.map(v => `${JSON.stringify(v)}\n`).join(''));
+      const from = now();
+      write(event('user_message'), count(900, 333));
+      await wait(4200);
+      bench.check('열어 둔 채로 적은 옛 파일을 찾아낸다', bench.seen(from), 'g u:333 w');
+      await bench.act('그 뒤에 적는 것도 바로 안다', () => write(count(950, 44)), 'u:44');
+      fs.closeSync(file);
     },
   ),
 

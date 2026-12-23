@@ -2,7 +2,7 @@
 // 점 하나가 화면의 1픽셀이고, 모닥불은 점 하나를 3픽셀로 키운다
 import { bubble, widthOf } from '../app/art/bubble.js';
 import { FLOOR, GW, rgb } from '../app/art/kit.js';
-import { mini } from '../app/art/mini.js';
+import { MINI, mini } from '../app/art/mini.js';
 
 const SKY = ['#a8c3bb', '#b5cdc2', '#c3d6c8', '#d3dfcf'].map(rgb);
 const HILLS = [
@@ -128,14 +128,13 @@ export class Desk {
         this.box(end + x * 2, 7 + y * 2, 2, 2, red === 0x2b ? rgb('#2b0f14') : BAR_TEXT);
       }
     }
-    let color;
-    const pen = {
-      clearRect() {},
-      set fillStyle(hex) {
-        color = rgb(hex);
-      },
-      fillRect: (x, y) => this.box(end - 24 + x, 3 + y, 1, 1, color),
-    };
-    mini(pen, fire.L, fire.t, fire.mood);
+    mini(fire.L, fire.t, fire.mood).forEach((v, i) => {
+      if (v)
+        this.box(end - 24 + (i % MINI), 3 + Math.floor(i / MINI), 1, 1, [
+          v & 255,
+          (v >> 8) & 255,
+          (v >> 16) & 255,
+        ]);
+    });
   }
 }

@@ -16,8 +16,8 @@ body {
   background: var(--panel);
   color: var(--ink);
   font:
-    13px/1.5 -apple-system,
-    'Apple SD Gothic Neo',
+    13px/1.5 'Apple SD Gothic Neo',
+    'Malgun Gothic',
     sans-serif;
   word-break: keep-all;
   user-select: none;

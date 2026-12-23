@@ -1,4 +1,4 @@
-// Gemini CLI와 Antigravity: 기록 폴더가 없던 맥에서 두 도구를 쓰기 시작한다
+// Gemini CLI와 Antigravity: 기록 폴더가 없던 컴퓨터에서 두 도구를 쓰기 시작한다
 import path from 'node:path';
 import { Talk, add, gemini, tokens } from '../fake.mjs';
 import { check, until } from '../kit.mjs';

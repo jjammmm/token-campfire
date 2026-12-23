@@ -22,7 +22,7 @@ await Promise.all([
   ),
 
   group(
-    '기록이 없는 맥',
+    '기록이 없는 컴퓨터',
     () => {},
     async bench => {
       const found = bench.signals.filter(([, kind]) => kind === 'r').map(([, , ai, on]) => ai + on);

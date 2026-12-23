@@ -1,6 +1,7 @@
 // 모닥불 그림의 장면 전환과, 신호를 받아 불이 바뀌는 규칙을 시험한다
 import { Campfire } from '../app/art/fire.js';
-import { FLOOR, FOOT, GH, GW } from '../app/art/kit.js';
+import { FLOOR, FOOT, GH, GW, OUTLINE, ink } from '../app/art/kit.js';
+import { mini } from '../app/art/mini.js';
 import { levelOf } from '../app/burn.js';
 import { Hearth } from '../app/hearth.js';
 import { DEFAULTS } from '../app/settings.js';
@@ -132,6 +133,28 @@ check('바뀌는 도중에 떠나면 용은 나오지 않는다', fire.beast, nu
     if (wild || fire.area() < 170 || fire.area() > GW * GH * 0.45) sane = false;
   }
   check('거센 바람에 오래 태워도 불이 터지거나 꺼지지 않는다', sane);
+}
+
+// ─────────────────────────── 메뉴 막대와 작업 표시줄의 작은 모닥불
+{
+  const edge = ink(OUTLINE);
+  const sizes = [16, 18, 20, 24, 28]; // 화면 배율마다 쓰는 크기
+  const looks = ['fire', 'out', 'ash'].flatMap(mood =>
+    [0, 0.125, 0.5, 1].flatMap(level => Array.from({ length: 8 }, (_, t) => [level, t, mood])),
+  );
+  const good = n =>
+    looks.every(look => {
+      const px = mini(...look, n);
+      const colors = new Set(px).size;
+      // 둘레의 한 줄에는 외곽선만 있을 수 있다. 다른 색이 있으면 그림이 잘렸거나 반대쪽으로 넘어간 것이다
+      const inside = px.every((color, i) => {
+        const [x, y] = [i % n, Math.floor(i / n)];
+        const rim = x === 0 || y === 0 || x === n - 1 || y === n - 1;
+        return !rim || color === 0 || color === edge;
+      });
+      return inside && colors >= 4;
+    });
+  check('작은 모닥불은 어느 크기에서도 잘리지 않는다', sizes.filter(good), sizes);
 }
 
 // ─────────────────────────── 신호를 받아 사는 규칙 (Hearth)

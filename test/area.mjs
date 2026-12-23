@@ -4,6 +4,7 @@ import { DEFAULTS } from '../app/settings.js';
 import { measure } from '../scripts/measure.mjs';
 
 const { full } = DEFAULTS;
+const HEAVY = process.platform === 'darwin' ? 1.5 : 5; // 한 장에 이보다 오래 걸리면 너무 무겁다 (ms). 깃허브의 윈도우 컴퓨터는 이 맥보다 느리다
 const rates = [0, 0.05, 0.125, 0.25, 0.375, 0.5, 0.75, 1].map(k => k * full);
 const levels = rates.map(rate => levelOf(rate, full));
 const got = await measure(levels, { seeds: 6, seconds: 40, from: 5000 });
@@ -25,5 +26,5 @@ rates.forEach((rate, i) => {
 });
 console.log(`R² = ${fit.toFixed(4)} / 한 장 ${slowest.toFixed(2)}ms`);
 if (!(fit >= 0.99)) console.log('실패 비례하지 않음');
-if (slowest > 1.5) console.log('실패 그림이 너무 무거움: 한 장 1.5ms를 넘었다');
-process.exit(fit >= 0.99 && slowest <= 1.5 ? 0 : 1);
+if (slowest > HEAVY) console.log(`실패 그림이 너무 무거움: 한 장 ${HEAVY}ms를 넘었다`);
+process.exit(fit >= 0.99 && slowest <= HEAVY ? 0 : 1);
