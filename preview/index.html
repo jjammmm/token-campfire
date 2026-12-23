@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>토큰 불멍 미리보기</title>
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body>
+    <main>
+      <div id="stage">
+        <canvas id="scene" role="img" aria-label="밤 숲에서 타는 픽셀 모닥불"></canvas>
+        <div id="desk" hidden>
+          <div class="bar"><canvas id="mini" width="18" height="18"></canvas><span id="miniRate"></span></div>
+          <div class="doc" id="doc"></div>
+          <canvas id="fire" role="img" aria-label="토큰 속도에 따라 타는 픽셀 모닥불"></canvas>
+        </div>
+        <header>
+          <h1>토큰 불멍</h1>
+          <p>AI가 토큰을 쓰는 속도만큼 타올라요.</p>
+        </header>
+      </div>
+      <section id="panel" aria-label="불 조절">
+        <div class="row">
+          <output id="rate" for="speed"><b>0/s</b> <span>숯불</span></output>
+          <p id="note"></p>
+        </div>
+        <div class="slide">
+          <input type="range" id="speed" min="0" value="0" aria-label="토큰 속도" />
+          <div id="ticks" aria-hidden="true"></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="play">예시 작업 재생</button>
+          <div class="set" role="group" aria-label="장면">
+            <button class="btn" data-show="big">가장 큰 불</button>
+            <button class="btn" data-show="phoenix">불사조</button>
+            <button class="btn" data-show="dragon">용</button>
+            <button class="btn" data-show="out">꺼진 불</button>
+            <button class="btn" data-show="ash">재</button>
+          </div>
+          <div class="set" role="group" aria-label="배경">
+            <button class="btn" data-view="forest" aria-pressed="true">밤 숲</button>
+            <button class="btn" data-view="day" aria-pressed="false">밝은 화면</button>
+            <button class="btn" data-view="dark" aria-pressed="false">어두운 화면</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="preview.js"></script>
+  </body>
+</html>

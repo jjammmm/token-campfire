@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>토큰 불멍</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #fire {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        image-rendering: pixelated;
+        cursor: grab;
+        touch-action: none;
+      }
+      .hold #fire {
+        cursor: grabbing;
+      }
+      /* 말풍선 자리를 옮겨 창이 아래로 늘거나 줄 때는 위쪽을 붙잡아 불이 튀지 않게 한다 */
+      .hang #fire {
+        bottom: auto;
+        top: 0;
+      }
+      #notice {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        margin: 0;
+        padding: 3px 10px;
+        background: #1d1210;
+        color: #ffe9c4;
+        font:
+          13px/1.6 -apple-system,
+          'Apple SD Gothic Neo',
+          sans-serif;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="fire" role="img" aria-label="토큰 속도에 따라 타는 픽셀 모닥불"></canvas>
+    <p id="notice" hidden></p>
+    <script type="module" src="pet.js"></script>
+  </body>
+</html>

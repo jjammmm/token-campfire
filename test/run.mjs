@@ -1,4 +1,32 @@
-// npm test: 세 가지 시험을 동시에 돌리고 묶어서 보여 준다
-import { spawn } from 'node:child_process'; let bad = 0;
-await Promise.all([['감시기', 'watch.mjs'], ['숫자와 장면', 'logic.mjs'], ['불 넓이 비례', 'area.mjs']].map(([name, file]) => new Promise(done => { let out = ''; const p = spawn(process.execPath, [new URL(file, import.meta.url).pathname]); p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; }); p.on('close', c => { if (c) bad = 1; console.log(`━━ ${name}: ${c ? '실패' : '통과'}\n${out}`); done(); }); })));
-process.exit(bad);
+// npm test: 시험들을 동시에 돌리고 묶어서 보여 준다
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+
+const here = file => path.join(import.meta.dirname, file);
+const tool = name => path.join(import.meta.dirname, '../node_modules/.bin', name);
+const PARTS = [
+  ['감시기', process.execPath, here('watch.mjs')],
+  ['숫자와 규칙', process.execPath, here('logic.mjs')],
+  ['장면', process.execPath, here('scene.mjs')],
+  ['불 넓이 비례', process.execPath, here('area.mjs')],
+  ['코드 검사', tool('eslint'), '.'],
+  ['코드 모양', tool('prettier'), '--check', '.'],
+];
+
+const run = ([name, command, ...args]) =>
+  new Promise(done => {
+    const p = spawn(command, args, { cwd: path.join(import.meta.dirname, '..') });
+    let out = '';
+    for (const stream of [p.stdout, p.stderr]) {
+      stream.on('data', text => {
+        out += text;
+      });
+    }
+    p.on('close', code => {
+      console.log(`━━ ${name}: ${code ? '실패' : '통과'}\n${out}`);
+      done(code);
+    });
+  });
+
+const codes = await Promise.all(PARTS.map(run));
+process.exit(codes.some(Boolean) ? 1 : 0);

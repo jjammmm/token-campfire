@@ -1,0 +1,150 @@
+:root {
+  color-scheme: dark;
+  --panel: #0a191d;
+  --ink: #f6ecd6;
+  --mute: #a7bcb4;
+  --button: #17343a;
+  --field: #061114;
+  --gold: #ffc43d;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--panel);
+  color: var(--ink);
+  font:
+    13px/1.5 -apple-system,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  word-break: keep-all;
+  user-select: none;
+  cursor: default;
+}
+
+/* 창의 제목. 이 자리를 잡고 창을 옮긴다 */
+h1 {
+  position: fixed;
+  inset: 0 0 auto;
+  margin: 0;
+  font-size: 13px;
+  line-height: 38px;
+  text-align: center;
+  -webkit-app-region: drag;
+}
+canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+main {
+  padding: 18px 24px 22px;
+}
+
+/* 숫자 셋. 저마다 위에 있는 불의 바로 밑에 온다 */
+#speeds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 -24px 16px;
+  text-align: center;
+}
+#speeds label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+#speeds small {
+  display: block;
+  margin-top: 8px;
+  color: var(--mute);
+  font-size: 12px;
+}
+.field {
+  display: inline-flex;
+  gap: 8px;
+}
+.field input {
+  width: 72px;
+  height: 32px;
+  border: 0;
+  padding: 0;
+  background: var(--field);
+  color: var(--gold);
+  font:
+    600 17px/32px ui-monospace,
+    'SF Mono',
+    monospace;
+  text-align: center;
+  user-select: text;
+}
+.off {
+  opacity: 0.4;
+}
+
+p {
+  margin: 0;
+  color: var(--mute);
+}
+#note {
+  min-height: 20px;
+  margin-top: 6px;
+  color: var(--gold);
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+footer label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+/* 모서리를 한 점씩 비운 단추 */
+button {
+  min-width: 26px;
+  height: 26px;
+  margin: 3px;
+  border: 0;
+  padding: 0 10px;
+  background: var(--button);
+  box-shadow:
+    0 -3px var(--button),
+    0 3px var(--button),
+    -3px 0 var(--button),
+    3px 0 var(--button);
+  color: inherit;
+  font: inherit;
+}
+.field button {
+  padding: 0;
+  font-size: 17px;
+  line-height: 1;
+}
+button:hover {
+  --button: #21474f;
+}
+button:active {
+  --button: #0f262b;
+}
+button:disabled {
+  --button: #17343a;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}
+.field input:focus-visible {
+  outline-offset: 2px;
+}
