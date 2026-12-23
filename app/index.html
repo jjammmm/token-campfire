@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>토큰 불멍</title>
+<meta name="claude:search" content="AI가 토큰을 쓰는 속도만큼 타오르는 픽셀 아트 모닥불. 토큰을 아주 많이 쓰면 불사조와 용으로 변하고, 5시간 쉬면 꺼지고, 한도를 다 쓰면 재만 남는다. 미리보기에서는 토큰 속도 막대를 움직이거나 예시 작업을 재생해 불을 본다. 맥 앱으로 설치하면 배경 없이 불만 화면 위에 떠서 Codex와 Claude Code 기록의 출력 토큰 수에 반응한다. 데스크톱 펫, 불멍, campfire, token usage 위젯.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "overlay", "menu-bar"]}</script>
+<style>
+@font-face{font-family:G14;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri14.woff2) format("woff2");font-display:swap}
+@font-face{font-family:G11;font-weight:700;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2");font-display:swap}
+/* color-scheme을 선언하지 않는다: 아티팩트 앱은 iframe이라, 바깥과 다르면 크롬이 불투명한 배경을 깐다 */
+:root{--night:#0d2127;--panel:#0a191d;--ink:#f6ecd6;--mute:#a7bcb4;--line:#24454a;--fire:#f57a20;--char:#1d0f08}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--night);color:var(--ink);font:15px/1.6 G14,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+canvas{display:block;image-rendering:pixelated}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #ffc43d;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<script>if (self.claude?.desk) document.body.classList.add('app');</script>
+<style>
+#web{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden}
+#scene{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+header{position:absolute;left:24px;top:20px;right:24px;pointer-events:none}
+h1{font:700 36px/1.1 G11,"Apple SD Gothic Neo",sans-serif;margin:0 0 6px}
+header p{margin:0;color:#d5e2d8}
+.flat header{top:46px}.day header{color:#1c2b2c}.day header p{color:#3a4c4c}
+/* 내 화면에 띄웠을 때 */
+#desk{position:absolute;inset:0;background:#24303a;color:#dfe6e6}
+.day #desk{background:#cfd8d4;color:#1c2b2c}
+#desk .bar{display:flex;justify-content:flex-end;align-items:center;gap:6px;height:28px;padding:0 14px;background:#161e25}
+.day #desk .bar{background:#eef1ee}
+#desk .doc{position:absolute;left:24px;right:32%;top:132px;bottom:-12px;background:#151b21;padding:22px}
+.day #desk .doc{background:#fff}
+#desk .doc i{display:block;height:9px;margin-bottom:15px;background:#33414c}
+.day #desk .doc i{background:#dfe4e2}
+</style>
+<main id="web">
+  <div id="stage">
+    <canvas id="scene" role="img" aria-label="밤 숲에서 타는 픽셀 모닥불"></canvas>
+    <div id="desk" hidden>
+      <div class="bar"><canvas id="mini" width="18" height="18" style="width:18px;height:18px"></canvas><span id="miniRate"></span></div>
+      <div class="doc" id="doc"></div>
+    </div>
+    <header><h1>토큰 불멍</h1><p>AI가 토큰을 쓰는 속도만큼 타올라요.</p></header>
+  </div>
+
+  <style>
+  #panel{background:var(--panel);padding:18px 24px 20px;display:grid;gap:14px}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+  #rate{font:700 24px/1.2 G11,"Apple SD Gothic Neo",sans-serif;min-width:8em}
+  #rate b{color:#ffc43d}
+  #note{color:var(--mute);margin:0;flex:1 1 260px}
+  .slide{position:relative;padding:0 0 26px}
+  input[type=range]{appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;display:block}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,#96221a,#d63a22 25%,#f57a20 55%,#ffc43d 85%,#fff3b8)}
+  input[type=range]::-moz-range-track{height:8px;background:linear-gradient(90deg,#96221a,#d63a22 25%,#f57a20 55%,#ffc43d 85%,#fff3b8)}
+  input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:32px;margin-top:-12px;background:var(--ink);box-shadow:0 0 0 4px var(--panel)}
+  input[type=range]::-moz-range-thumb{width:16px;height:32px;border:0;border-radius:0;background:var(--ink);box-shadow:0 0 0 4px var(--panel)}
+  #ticks span{position:absolute;bottom:0;transform:translateX(-50%);color:var(--mute);white-space:nowrap}
+  #ticks span:first-child{transform:none}#ticks span:last-child{transform:translateX(-100%)}
+  .btn{min-height:44px;padding:0 16px;margin:4px;background:#17343a;box-shadow:0 -4px #17343a,0 4px #17343a,-4px 0 #17343a,4px 0 #17343a}
+  .btn[aria-pressed=true]{background:var(--ink);color:var(--char);box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink)}
+  .btn.go{background:var(--fire);color:var(--char);box-shadow:0 -4px var(--fire),0 4px var(--fire),-4px 0 var(--fire),4px 0 var(--fire)}
+  .set{display:flex;flex-wrap:wrap;gap:8px}
+  #how{margin:0;color:var(--mute);flex:1 1 240px}
+  @media(max-width:560px){header{left:16px;top:16px}#panel{padding:14px 16px 16px;gap:10px}#rate{min-width:0}.btn{padding:0 10px}}
+  </style>
+  <section id="panel" aria-label="불 조절">
+    <div class="row"><output id="rate" for="speed"><b>0/s</b> 숯불</output><p id="note">예시 작업을 재생하고 있어요. 응답이 끝날 때마다 실제 토큰 수만큼 장작이 들어가요.</p></div>
+    <div class="slide"><input type="range" id="speed" min="0" max="110" value="0" aria-label="토큰 속도"><div id="ticks" aria-hidden="true"></div></div>
+    <div class="row">
+      <button class="btn" id="play" aria-pressed="true">예시 작업 재생</button>
+      <div class="set" role="group" aria-label="장면"><button class="btn" data-show="phoenix">불사조</button><button class="btn" data-show="dragon">용</button><button class="btn" data-show="out">꺼진 불</button><button class="btn" data-show="ash">재</button></div>
+      <div class="set" role="group" aria-label="배경"><button class="btn" data-view="forest" aria-pressed="true">밤 숲</button><button class="btn" data-view="day" aria-pressed="false">밝은 화면</button><button class="btn" data-view="dark" aria-pressed="false">어두운 화면</button></div>
+      <button class="btn go" id="install" hidden>맥 앱으로 설치</button>
+      <p id="how">Claude 데스크톱 앱에서 열면 맥 앱으로 설치할 수 있어요. 설치하면 배경 없이 불만 화면에 떠요.</p>
+    </div>
+  </section>
+</main>
+
+<style>
+/* 화면 위에 뜨는 모닥불. 그림은 58×68점이고, 점 하나가 --s 픽셀이다. 말풍선도 이 그림 안에 있고, 아래에 두면 그림이 그만큼(--h) 길어진다 */
+#pet{position:absolute;right:28px;bottom:12px;width:max(240px,calc(58px*var(--s,5)));display:grid;justify-items:center;user-select:none;-webkit-user-select:none;touch-action:none}
+#fire{width:calc(58px*var(--s,5));height:calc(var(--h,68)*1px*var(--s,5));cursor:grab}
+#pet.hold #fire{cursor:grabbing}
+#tag{position:absolute;bottom:0;margin:0;padding:3px 10px;background:#1d1210;color:#ffe9c4;white-space:nowrap}
+#menu{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:232px;background:#1d1210;color:#ffe9c4;padding:12px;display:grid;gap:8px;box-shadow:0 -4px #1d1210,0 4px #1d1210;overflow-y:auto}
+#menu p{margin:0;color:#c9ab8c}
+#menu div{display:flex;gap:4px;flex-wrap:wrap}
+#menu button{flex:1 1 auto;min-height:30px;padding:0 2px;background:#3a2219;white-space:nowrap}
+#menu button[aria-pressed=true]{background:#ffc43d;color:#1d1210}
+.app{background:transparent}.app #web{display:none}.app #pet{right:auto;left:0;bottom:0;width:100%}.app #pet.hang{bottom:auto;top:0}
+.wait #web,.wait #pet{visibility:hidden}.wait{background:transparent}
+/* 앱을 처음 열었을 때 */
+#first{position:fixed;inset:0;overflow:auto;background:var(--night);display:grid;align-content:safe center;justify-items:center;gap:16px;padding:24px;text-align:center}
+#first p{margin:0;max-width:30em}#first h2{font:700 24px/1.3 G11,"Apple SD Gothic Neo",sans-serif;margin:0}
+#first canvas{width:232px;height:272px;margin-top:-72px}
+@media(max-height:480px){#first canvas{display:none}}
+</style>
+<div id="pet" hidden>
+  <canvas id="fire" role="img" aria-label="토큰 속도에 따라 타는 픽셀 모닥불"></canvas>
+  <p id="tag" hidden></p>
+  <div id="menu" hidden>
+    <p>말풍선 숫자</p><div data-set="pin"><button value="1">항상</button><button value="0">마우스를 올릴 때</button></div>
+    <p>말풍선 위치</p><div data-set="low"><button value="0">모닥불 위</button><button value="1">모닥불 아래</button></div>
+    <p>메뉴 막대 숫자</p><div data-set="bar"><button value="1">보이기</button><button value="0">숨기기</button></div>
+    <p>크기</p><div data-set="dot"><button value="4">작게</button><button value="5">보통</button><button value="7">크게</button><button value="10">최대</button></div>
+    <p>가장 큰 불이 되는 속도</p><div data-set="max"><button value="100">100/s</button><button value="200">200/s</button><button value="400">400/s</button><button value="800">800/s</button></div>
+    <p>불사조와 용</p><div data-set="wild"><button value="1.5">자주</button><button value="2.5">보통</button><button value="4">드물게</button><button value="0">끔</button></div>
+    <div><button id="hide">숨기기</button><button id="shut">닫기</button></div>
+  </div>
+</div>
+<div id="first" hidden>
+  <canvas id="firstFire"></canvas>
+  <h2>불을 피울까요?</h2>
+  <p>Codex와 Claude Code 기록에서 토큰 수, 작업의 시작과 끝, 한도가 풀리는 시각만 꺼내 써요. 대화 내용은 꺼내지 않고, 어디에도 보내지 않아요.</p>
+  <button class="btn go" id="light">불 피우기</button>
+  <p id="firstNote" style="color:var(--mute)">누르면 이 앱이 파일과 프로그램을 써도 되는지 Claude가 물어봐요. 이 앱은 기록을 읽기만 해요.</p>
+</div>
+
+<!-- claude.ai 아티팩트에서만 쓰는 옛 감시기 자리. 앱은 watch.js를 쓴다 -->
+<script type="text/plain" id="watcher">
+@@WATCHER@@</script>
+<script src="burn.js"></script>
+<script src="bubble.js"></script>
+<script src="beast.js"></script>
+<script src="fire.js"></script>
+<script>
+{
+const nameOf = L => L < .05 ? '숯불' : L < .3 ? '잔불' : L < .62 ? '모닥불' : L < .97 ? '큰불' : '활활';
+const $ = id => document.getElementById(id), pet = $('pet'), tag = $('tag'), root = document.body, FPS = 24;
+const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem('fire.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('fire.' + k, JSON.stringify(v)); } catch {} } };
+const set = { dot: keep.get('dot', { 1.5: 4, 3: 7, 4: 10 }[keep.get('scale', 2)] ?? 5), max: keep.get('max', 200), pin: keep.get('pin', 1), low: keep.get('low', 0), bar: keep.get('bar', 1), wild: keep.get('wild', 2.5) }; // 점 크기(예전 버전의 scale도 이어받는다), 가장 큰 불의 속도, 말풍선을 늘 보일지, 모닥불 아래에 둘지, 메뉴 막대에 숫자를 띄울지, 불사조의 기준(가장 큰 불의 몇 배. 용은 그 두 배)
+const fire = new Campfire($('fire')), burner = new Burner(), spirit = new Spirit(), keeper = new Keeper(Date.now()), calm = matchMedia('(prefers-reduced-motion: reduce)');
+let app = false, shown = true, login = null, view = 'forest', desktop = null, lastToss = 0, tossed = 0, near = 0;
+const feed = n => { tossed += n; }, W = fire.canvas.width, H = fire.canvas.height, GROUND = Campfire.FLOOR + 1, FOOT = Campfire.FOOT; // 그림의 크기, 그림에서 땅의 높이, 말풍선을 아래에 둘 때 더하는 줄
+const fret = why => { tag.textContent = why; tag.hidden = !why; }; // 문제가 생겼을 때만 글자로 알린다
+if (!self.claude?.desk && keep.get('lit', false) && self.claude?.use) { root.classList.add('wait'); setTimeout(() => root.classList.remove('wait'), 2500); }
+
+// ─────────────────────────── 밤 숲 장면
+const scene = $('scene'), sg = scene.getContext('2d'); let S = 5, sw = 0, sh = 0, still = null, own = null, rim = [], horizon = 0, by = 0, stars = [];
+const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const hash = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+function buildScene() {
+  const box = $('stage').getBoundingClientRect(); if (!box.width || !box.height) return;
+  const more = set.low ? FOOT : 0; S = Math.max(2, Math.floor(Math.min(box.width / 66, box.height / (74 + more)))); sw = Math.ceil(box.width / S) | 1; sh = Math.ceil(box.height / S);
+  scene.width = sw; scene.height = sh; scene.style.width = sw * S + 'px'; scene.style.height = sh * S + 'px';
+  own = new Uint8Array(sw * sh); const g = still = sg.createImageData(sw, sh), cx = sw >> 1; horizon = Math.round(sh * .68); by = Math.min(sh - 4 - more, Math.round(sh * .89));
+  const dot = (x, y, c, k) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= sw || y >= sh) return; const i = (y * sw + x) * 4; g.data[i] = c[0]; g.data[i + 1] = c[1]; g.data[i + 2] = c[2]; g.data[i + 3] = 255; if (k !== undefined) own[y * sw + x] = k; };
+  const sky = ['#0d2127', '#10282e', '#143137', '#1a3c40', '#234a4a'].map(rgb), cut = [0, .34, .58, .78, .92]; for (let y = 0; y < horizon + 2; y++) { let k = 0; while (k < 4 && y / horizon >= cut[k + 1]) k++; for (let x = 0; x < sw; x++) dot(x, y, sky[k]); }
+  stars = []; for (let i = 0; i < sw * horizon / 170; i++) { const x = hash(i, 5) * sw | 0, y = hash(i, 9) * horizon * .72 | 0; if (x * S > 330 || y * S > 100) stars.push([x, y, hash(i, 2)]); }
+  const ground = ['#17322c', '#132a25', '#0f221f'].map(rgb); for (let y = horizon; y < sh; y++) for (let x = 0; x < sw; x++) { const v = (y - horizon) / (sh - horizon); dot(x, y, ground[v > .66 ? 2 : v > .3 ? 1 : 0], 0); }
+  const tree = (x, y, h, c, k) => { for (let r = 0; r < h; r++) { const layer = 4 + r / h * 2.4, w = Math.floor((r % layer) * .55 + r * .2); for (let i = -w; i <= w; i++) dot(x + i, y - h + r, c, k); } dot(x, y, c, k); dot(x, y + 1, c, k); };
+  const far = rgb('#193a3d'), mid = rgb('#112c30'), near = rgb('#0b1f23');
+  for (let x = -2, i = 0; x < sw + 4; i++) { tree(x | 0, horizon, 8 + hash(i, 21) * 8, far, 1); x += 3 + hash(i, 22) * 3.4; }
+  for (let x = -3, i = 0; x < sw + 5; i++) { const d = Math.min(1, Math.abs(x - cx) / (sw * .42)); if (d > .34) tree(x | 0, horizon + 2, (11 + hash(i, 31) * 9) * (.55 + d * .8), mid, 2); x += 6 + hash(i, 32) * 6; }
+  for (const [x, h] of [[-1, 1.02], [sw, .94]]) tree(x, sh + 5, sh * h, near, 3);
+  rim = []; for (let y = 1; y < sh; y++) for (let x = 1; x < sw - 1; x++) { const k = own[y * sw + x]; if (k > 1 && own[y * sw + x + (x < cx ? 1 : -1)] < k) rim.push([x, y, Math.hypot(x - cx, (y - by + 16) * 1.1), k]); }
+  for (let i = 0; i < sw / 7; i++) { const x = hash(i, 41) * sw, y = horizon + 3 + hash(i, 42) * (sh - horizon - 4), c = rgb('#1f4238'); dot(x, y, c); dot(x + 1, y - 1, c); dot(x + 2, y, c); }
+}
+const warm = [rgb('#2c3326'), rgb('#4a3524'), rgb('#7a4425'), rgb('#b8602a')], bark1 = rgb('#6b4128'), bark2 = rgb('#2f3a2f');
+function paintScene() {
+  if (!still) return; const f = new ImageData(new Uint8ClampedArray(still.data), sw, sh), L = Math.max(fire.L, fire.beast ? .8 : 0), lit = fire.glow, cx = sw >> 1, t = fire.t, d = f.data;
+  const dot = (x, y, c) => { if (x < 0 || y < 0 || x >= sw || y >= sh) return; const i = (y * sw + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; };
+  for (const [x, y, r] of stars) if (d[(y * sw + x) * 4] < 0x24 && Math.sin(t * (.6 + r) + r * 40) > -.6) dot(x, y, r > .8 ? [233, 240, 220] : [120, 158, 150]);
+  const q = .5 + .3 * Math.sin(t * 7.3) * Math.sin(t * 3.1) + .2 * Math.sin(t * 1.7), R = (17 + 40 * L + q * 2) * (.4 + .6 * lit), V = Math.max(3, R * .27), step = [[1, 0], [.74, 1], [.5, 2], [.28, 3]]; // 땅에 번지는 불빛: 네 겹의 납작한 타원
+  if (lit > .1) for (let y = Math.max(horizon + 1, Math.floor(by - V)); y < Math.min(sh, by + V); y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) { if (own[y * sw + x]) continue; const e = Math.hypot((x - cx) / R, (y - by) / V); let c = -1; for (const [m, k] of step) if (e < m) c = k; if (c > 0 || (c === 0 && L > .02)) dot(x, y, warm[Math.min(c, L < .05 ? 1 : 3)]); }
+  const reach = (14 + 70 * L + q * 3) * lit; for (const [x, y, e, k] of rim) if (e < reach) dot(x, y, k === 3 && e < reach * .7 ? bark1 : bark2);
+  sg.putImageData(f, 0, 0); sg.drawImage(fire.canvas, cx - (W >> 1), by - GROUND);
+}
+
+// ─────────────────────────── 예시 작업: 실제 기록과 같은 순서로 신호를 흘려보낸다
+const story = [[.6, 'g', 1], [6, 'u', 1, 290], [7, 'g', 1], [11.2, 'u', 1, 210], [12, 'g', 1], [26, 'u', 1, 1240], [27.4, 'g', 1], [27.6, 'g', 2], [27.9, 'g', 3], [33, 'u', 2, 340], [34, 'u', 3, 280], [34.4, 'g', 2], [35, 'u', 1, 420], [35.3, 'g', 3], [36, 'g', 1], [45, 'u', 2, 960], [47, 'u', 3, 820], [48, 'i', 2], [48, 'i', 3], [53, 'u', 1, 980], [53.2, 'i', 1], [70, 'end']];
+let play = 0, at = 0, playing = true;
+function runStory(dt, now) { play += dt; while (at < story.length && story[at][0] <= play) { const [, k, id, n] = story[at++]; if (k === 'g') burner.start(id, now); else if (k === 'u') { burner.used(id, n, now); burner.get(id).on = false; feed(n); } else if (k === 'i') burner.stop(id); else { play = at = 0; } } }
+
+// ─────────────────────────── 매 프레임 (초당 24장. 숯불일 때는 12장, 꺼졌을 때는 4장으로 쉰다)
+let last = performance.now(), sayAt = 0, said = '', turnNo = 0, still1 = 0, demo = null; // demo: 장면 미리 보기
+const wild = kind => kind === 'phoenix' || kind === 'dragon';
+function show(kind) { if (wild(kind)) { fire.turn('fire'); fire.become(kind); } else fire.release(); demo = { kind, left: 13 }; }
+function mood(dt) { // 지금 장작의 상태를 정한다
+  let reborn = false, m = keeper.mood(Date.now(), burner.rate > 0); if (keeper.reborn) { keeper.reborn = false; reborn = true; }
+  if (demo) { demo.left -= dt; if (demo.left > 0) m = wild(demo.kind) ? 'fire' : demo.kind; else { if (demo.kind === 'ash') reborn = true; if (wild(demo.kind)) fire.release(); demo = null; } }
+  fire.warmth = keeper.warmth(Date.now()); fire.turn(m, reborn); return m;
+}
+function frame() {
+  if (++turnNo < [1, 2, 6][fire.still]) return; turnNo = 0; const now = performance.now(), dt = Math.min(5, (now - last) / 1000); last = now;
+  if (!app && playing) runStory(dt, now);
+  burner.tick(dt, now); fire.level = levelOf(burner.rate, set.max); const m = mood(dt);
+  const go = spirit.tick(dt, burner.rate, demo || m !== 'fire' ? 0 : set.wild * set.max); if (!demo && go) { if (go === 'leave') fire.release(); else if (!calm.matches) fire.become(go); } // 재나 꺼진 불일 때도 평균은 계속 내려간다
+  if (tossed >= 30 && now - lastToss > 1200 && m === 'fire' && fire.fall === null) { if (!calm.matches && !fire.beast) fire.toss(tossed < 300 ? 1 : tossed < 1500 ? 2 : 3); tossed = 0; lastToss = now; }
+  fire.talk = !!set.pin || now < near; if (now - sayAt > 400 || m !== said) { sayAt = now; said = m; say(m); }
+  if (app && !shown) return;
+  if (calm.matches) { if (now - still1 < 1500 && fire.mood === was) return; still1 = now; was = fire.mood; for (let i = 0; i < 36; i++) fire.step(1 / 24); fire.sparks = []; fire.draw(1.5); } // 움직임을 줄인 맥에서는 1.5초마다 한 장면씩 넘긴다
+  else { const n = Math.max(1, Math.min(6, Math.round(dt * FPS))); for (let i = 0; i < n; i++) fire.step(Math.min(.25, dt) / n); fire.draw(dt); }
+  if (!app && view === 'forest') paintScene();
+}
+let was = '';
+function say(m) {
+  fire.say = m === 'ash' ? '⌛' + left(demo ? 8040e3 : keeper.until - Date.now()) : m === 'out' ? 'zzz' : perSec(burner.rate); if (app) return;
+  const L = levelOf(burner.rate, set.max), gone = m === 'ash' || m === 'out', r = gone ? fire.say.replace('⌛', '') : perSec(burner.rate); $('rate').innerHTML = `<b>${r}</b> ${fire.beast ? { phoenix: '불사조', dragon: '용' }[fire.beast.kind] : m === 'ash' ? '재' : m === 'out' ? '꺼진 불' : nameOf(L)}`; $('miniRate').textContent = set.bar && (m === 'ash' || burner.rate && !gone) ? r : '';
+  if (document.activeElement !== $('speed') || playing) $('speed').value = Math.round(L * 100); $('speed').setAttribute('aria-valuetext', `초당 ${Math.round(burner.rate)}토큰`);
+  if (view !== 'forest') mini($('mini').getContext('2d'), L, fire.t, m);
+}
+
+// ─────────────────────────── 미리보기 조작
+$('doc').innerHTML = [62, 88, 74, 91, 40, 0, 83, 77, 95, 58, 0, 90, 69, 81, 47, 88, 73].map(w => `<i style="width:${w}%"></i>`).join('');
+const mode = on => { playing = on; $('play').setAttribute('aria-pressed', on); $('note').textContent = on ? '예시 작업을 재생하고 있어요. 응답이 끝날 때마다 실제 토큰 수만큼 장작이 들어가요.' : '막대를 움직여 토큰 속도에 따른 불 크기를 보세요.'; };
+const past = n => `최근 20초 평균이 ${perSec((set.wild || 2.5) * set.max * n)}를 넘으면`, NOTES = { get phoenix() { return past(1) + ' 불이 불사조로 변해요.'; }, get dragon() { return past(DRAGON) + ' 불이 용으로 변해요. 불사조가 먼저 나와 있으면 용으로 바뀌어요.'; }, out: '5시간 동안 작업이 없으면 불이 꺼져요. 다시 일하면 살아나요.', ash: '한도를 다 쓰면 재만 남아요. 한도가 풀리면 재에서 불사조가 날아오르고 새 장작이 쌓여요.' };
+$('speed').addEventListener('input', e => { if (playing) { mode(false); burner.clear(); } burner.manual = rateOf(e.target.value / 100, set.max); });
+$('play').addEventListener('click', () => { const on = !playing; mode(on); burner.clear(); play = at = 0; burner.manual = on ? null : 0; });
+for (const b of document.querySelectorAll('[data-show]')) b.addEventListener('click', () => { show(b.dataset.show); $('note').textContent = NOTES[b.dataset.show]; });
+for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => { view = b.dataset.view; for (const o of document.querySelectorAll('[data-view]')) o.setAttribute('aria-pressed', o === b); $('desk').hidden = pet.hidden = view === 'forest'; scene.hidden = view !== 'forest'; $('stage').classList.toggle('day', view === 'day'); $('stage').classList.toggle('flat', view !== 'forest'); });
+new ResizeObserver(buildScene).observe($('stage'));
+scene.addEventListener('pointerdown', () => fire.burst(7));
+scene.addEventListener('pointermove', e => { near = performance.now() + 900; if (Math.abs(e.movementX) > 3) fire.wind = Math.max(-1, Math.min(1, e.movementX / 26)); });
+
+// ─────────────────────────── 불 잡기: 끌면 옮겨지고, 불꽃이 반대쪽으로 눕는다
+let grab = null, sending = false, moved = { x: 0, y: 0 };
+const spotOf = e => { const r = $('fire').getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * W), Math.floor((e.clientY - r.top) / r.height * fire.canvas.height)]; };
+$('fire').addEventListener('pointerdown', async e => { if (e.button) return; if (!$('menu').hidden) { closeMenu(); return; } $('fire').setPointerCapture(e.pointerId); pet.classList.add('hold'); grab = { x: e.screenX, y: e.screenY, px: e.screenX, from: { ...moved }, far: 0 }; if (app) { const b = await desktop.window.getBounds().catch(() => null); if (grab) grab.win = b; } });
+$('fire').addEventListener('pointermove', async e => {
+  if (!grab) { if (Math.abs(e.movementX) > 3) fire.wind = Math.max(-1, Math.min(1, e.movementX / 26)); return; }
+  const dx = e.screenX - grab.x, dy = e.screenY - grab.y; grab.far = Math.max(grab.far, Math.hypot(dx, dy)); fire.wind = Math.max(-1.2, Math.min(1.2, -(e.screenX - grab.px) / 16)); grab.px = e.screenX;
+  if (!app) { moved = { x: grab.from.x + dx, y: grab.from.y + dy }; pet.style.translate = `${moved.x}px ${moved.y}px`; }
+  else if (grab.win && !sending) { sending = true; await desktop.window.setBounds({ x: grab.win.x + dx, y: grab.win.y + dy }).catch(() => {}); sending = false; }
+});
+const drop = async () => { if (!grab) return; const poke = grab.far < 4; grab = null; pet.classList.remove('hold'); if (poke) fire.burst(7); else if (app) { const b = await desktop.window.getBounds().catch(() => null); lift = 0; if (b) keep.set('spot', { x: b.x, y: b.y + b.height - foot(), w: b.width }); } }; // 말풍선이 어디에 있든 모닥불의 자리를 기억한다
+$('fire').addEventListener('pointerup', drop); $('fire').addEventListener('pointercancel', drop);
+// 불이 없는 투명한 곳은 클릭이 뒤로 지나가고, 불 위에 올리면 숫자가 뜬다
+let over = null;
+const touch = on => { if (on) near = performance.now() + 900; if (app && !grab && on !== over) { over = on; desktop.window.setIgnoreMouseEvents(!on, { forward: true }).catch(() => {}); } };
+addEventListener('mousemove', e => { touch(!$('menu').hidden || (e.target === $('fire') && fire.hit(...spotOf(e)))); });
+document.addEventListener('mouseleave', () => touch(false));
+
+// ─────────────────────────── 우클릭 메뉴
+const openMenu = () => { $('menu').hidden = false; $('menu').style.maxHeight = pet.getBoundingClientRect().bottom - (app ? 0 : $('stage').getBoundingClientRect().top) - 8 + 'px'; for (const b of document.querySelectorAll('#menu [data-set] button')) b.setAttribute('aria-pressed', set[b.parentElement.dataset.set] == b.value); };
+const closeMenu = () => { $('menu').hidden = true; };
+pet.addEventListener('contextmenu', async e => { e.preventDefault(); if (app && desktop.menu?.popup) { await asked(); desktop.menu.popup(items()).catch(() => {}); } else openMenu(); });
+$('menu').addEventListener('click', e => { const b = e.target.closest('button'), k = b?.parentElement.dataset.set; if (k) change(k, +b.value); });
+$('shut').addEventListener('click', closeMenu); addEventListener('blur', () => { if (app) closeMenu(); });
+$('hide').addEventListener('click', () => { closeMenu(); if (app) desktop.window.hide().catch(() => {}); });
+function change(k, v) {
+  const was = foot(); set[k] = v; keep.set(k, v); dress(); if (!$('menu').hidden) openMenu(); if (!app) { if (k === 'low') { buildScene(); paintScene(); } return; }
+  if (k === 'dot' || k === 'low') { pet.classList.toggle('hang', k === 'low' && !!desktop.menu?.popup); fit(was); } tray(true); // 창이 아래로 늘거나 줄 때는 위쪽을 붙잡아 불이 튀지 않게 한다
+}
+const foot = () => set.low ? FOOT * set.dot : 0; // 모닥불 밑에 말풍선이 차지하는 높이
+function dress() { $('ticks').innerHTML = [0, .125, .3, .6, 1].map((k, i) => `<span style="left:${levelOf(k, 1) / 1.1 * 100}%">${short(k * set.max)}${i === 4 ? '/s 이상' : ''}</span>`).join(''); pet.style.setProperty('--s', set.dot); pet.style.setProperty('--h', H + (set.low ? FOOT : 0)); if (fire.low !== !!set.low) fire.place(set.low); }
+dress(); $('stage').append(pet);
+
+// ─────────────────────────── 맥 앱
+const FRAME = { frame: false, transparent: true, alwaysOnTop: true, hasShadow: false, resizable: false, minimizable: false, maximizable: false, fullscreenable: false, dragHeight: 0, width: 290, height: 340 };
+const sizeOf = () => { const width = W * set.dot, height = H * set.dot + foot(); return desktop?.menu?.popup ? { width, height } : { width: Math.max(248, width), height: Math.max(484, height) }; }; // 맥 메뉴를 못 띄우는 곳에서는 창 안에 메뉴가 들어갈 자리를 둔다
+const screens = () => desktop.screen.getAllDisplays().catch(() => []); let lift = 0; // 말풍선이 보이게 모닥불을 올려 둔 높이
+// 모닥불 바닥(bottom)을 제자리에 두고 창을 놓는다. 아래에 둔 말풍선이 화면 밖이나 독 밑으로 내려가면 그만큼 올리고, 말풍선을 다시 위로 옮기면 내려온다
+async function put(mid, bottom, all) {
+  const n = sizeOf(), x = Math.round(mid - n.width / 2), want = bottom + foot() - n.height; let y = want;
+  if (set.low) { const d = all.find(({ bounds: b }) => mid >= b.x && mid < b.x + b.width && bottom > b.y && bottom <= b.y + b.height + 40), a = d?.workArea; if (a) y = Math.min(y, a.y + a.height - n.height); }
+  lift = want - y; await desktop.window.setBounds({ x, y, ...n }).catch(console.error);
+}
+async function fit(was) { // 크기나 말풍선 위치가 바뀌었을 때. was는 바뀌기 전에 말풍선이 밑에서 차지하던 높이
+  const b = await desktop.window.getBounds().catch(() => null); if (b) await put(b.x + b.width / 2, b.y + b.height - was + lift, await screens());
+}
+async function settle() { // 기억한 자리에 놓는다. 그 화면이 없으면 오른쪽 아래에 두고, 자리는 잊지 않는다
+  const spot = keep.get('spot', null), all = await screens(), mid = spot && spot.x + spot.w / 2, seen = spot && all.some(({ bounds: b }) => mid > b.x && mid < b.x + b.width && spot.y > b.y + 60 && spot.y <= b.y + b.height + 40);
+  if (seen) await put(mid, spot.y, all); else { lift = 0; await desktop.window.place({ anchor: 'bottom_right', margin: 24, ...sizeOf() }).catch(console.error); }
+}
+const pick = (label, k, list) => ({ label, submenu: list.map(([t, v]) => ({ label: t, type: 'radio', checked: set[k] === v, click: () => change(k, v) })) });
+const items = () => [
+  { label: `오늘 ${short(burner.today)} 토큰`, enabled: false }, { type: 'separator' },
+  pick('말풍선 숫자', 'pin', [['항상 보기', 1], ['마우스를 올렸을 때만', 0]]), pick('말풍선 위치', 'low', [['모닥불 위', 0], ['모닥불 아래', 1]]), pick('메뉴 막대 숫자', 'bar', [['보이기', 1], ['숨기기', 0]]), pick('크기', 'dot', [['작게', 4], ['보통', 5], ['크게', 7], ['최대', 10]]),
+  pick('가장 큰 불이 되는 속도', 'max', [100, 200, 400, 800].map(n => [perSec(n), n])), pick('불사조와 용으로 변하는 속도', 'wild', [...[['자주', 1.5], ['보통', 2.5], ['드물게', 4]].map(([t, v]) => [`${t} (불사조 ${perSec(v * set.max)}, 용 ${perSec(v * set.max * DRAGON)}부터)`, v]), ['변하지 않기', 0]]),
+  { label: '장면 미리 보기', submenu: [['불사조', 'phoenix'], ['용', 'dragon'], ['5시간 쉬어서 꺼진 불', 'out'], ['한도를 다 써서 남은 재', 'ash']].map(([label, k]) => ({ label, click: () => show(k) })) }, { type: 'separator' },
+  ...(login === null ? [] : [{ label: '로그인할 때 자동으로 켜기', type: 'checkbox', checked: login, click: async () => { login = await desktop.login(!login).catch(() => login); tray(true); } }]),
+  { label: shown ? '모닥불 숨기기' : '모닥불 보이기', click: async () => { shown = !shown; await desktop.window[shown ? 'show' : 'hide']().catch(() => {}); tray(true); } }, desktop.quit ? { label: '종료', click: () => desktop.quit() } : { label: '권한 관리', click: () => desktop.permissions.manage().catch(() => {}) }];
+const asked = async () => { login = await desktop.login?.().catch(() => null) ?? null; }; // 자동으로 켜기는 시스템 설정에서도 바꿀 수 있으니, 메뉴를 열 때마다 다시 묻는다
+const pic = document.createElement('canvas'), tiny = document.createElement('canvas'); pic.width = pic.height = 36; tiny.width = tiny.height = 18; let trayWas = '';
+function tray(force) { // 메뉴 막대: 작은 불꽃과 속도(끌 수 있다). 재만 남았을 때는 풀릴 때까지 남은 시간
+  const m = fire.mood, title = !set.bar ? '' : burner.rate ? perSec(burner.rate) : m === 'ash' && keeper.until ? left(keeper.until - Date.now()) : '', key = m + title; if (!force && !burner.rate && trayWas === key) return; trayWas = key;
+  mini(tiny.getContext('2d'), levelOf(burner.rate, set.max), fire.t, m); const g = pic.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 36, 36); g.drawImage(tiny, 0, 0, 36, 36);
+  desktop.tray.set({ icon: pic.toDataURL('image/png'), iconIsTemplate: false, title, toolTip: `토큰 불멍: 오늘 ${short(burner.today)} 토큰`, menu: items() }).catch(() => {}); }
+function icon() { const c = document.createElement('canvas'), f = new Campfire(document.createElement('canvas')); f.level = .62; for (let i = 0; i < 90; i++) f.step(1 / 24); f.sparks = []; f.draw(); c.width = c.height = 256; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#143a40'; g.beginPath(); g.roundRect(22, 22, 212, 212, 48); g.fill(); g.drawImage(f.canvas, 9, Campfire.FLOOR - 36, 40, 40, 28, 28, 200, 200); return c.toDataURL('image/png'); }
+
+let tries = 0;
+async function listen() { // 감시기를 띄우고 한 줄씩 받는다. 신호의 뜻은 watch.js 첫머리에 있다
+  const found = {}, home = await desktop.os.homedir(), p = desktop.childProcess.spawn('/usr/bin/perl', ['-e', $('watcher').textContent, home]); let buf = '';
+  const on = {
+    r: (s, ok) => { found[s] = ok === '1'; },
+    t: n => { burner.base = +n; tries = 0; fret(Object.values(found).some(Boolean) ? '' : '아직 AI가 일한 기록이 없어요'); }, 't+': n => { burner.base = +n; }, n: t => { if (!keeper.woke) { keeper.woke = true; keeper.last = 0; } keeper.work(+t * 1000); },
+    g: (id, s) => { fret(''); if (keeper.spent(s, Date.now())) return; keeper.work(Date.now()); burner.start(id, performance.now()); }, w: id => burner.stop(id), i: id => burner.stop(id),
+    u: (id, s, n) => { fret(''); keeper.used(s, Date.now()); burner.used(id, +n, performance.now()); feed(+n); }, l: (s, t) => keeper.limit(s, +t * 1000),
+  };
+  p.stdout.on('data', c => { buf += c; for (let i; (i = buf.indexOf('\n')) >= 0; buf = buf.slice(i + 1)) { const [k, ...v] = buf.slice(0, i).split('\t'); on[k]?.(...v); } });
+  let ended = false; const again = why => { if (ended) return; ended = true; burner.clear(); if (++tries > 5) { fret('기록을 읽지 못했어요'); console.error(why); return; } setTimeout(() => listen().catch(console.error), 3000 * tries); };
+  p.on('error', again); p.on('exit', code => again('exit ' + code));
+}
+async function light() { // 허락을 받은 뒤 투명한 창으로 바꾼다
+  const done = await desktop.window.setOptions(FRAME); keep.set('lit', true); if (done.reloading) return;
+  const now = await desktop.window.getOptions().catch(() => null), solid = now && !now.applied.transparent;
+  app = true; document.body.append(pet); $('first').hidden = true; pet.hidden = false; root.classList.add('app'); root.classList.remove('wait'); dress();
+  await settle(); desktop.screen.onChange?.(() => { if (!grab) settle().catch(console.error); }); if (solid) fret('앱을 껐다 켜면 배경이 사라져요'); desktop.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }).catch(() => {}); desktop.window.setIgnoreMouseEvents(true, { forward: true }).catch(() => {});
+  await asked(); tray(true); setInterval(() => asked().catch(() => {}), 60e3); setInterval(async () => { if (desktop.window.isVisible) { const now = await desktop.window.isVisible().catch(() => shown); if (now !== shown) { shown = now; return tray(true); } } tray(); }, 1000); await listen();
+}
+async function firstRun(why) { root.classList.remove('wait', 'app'); keep.set('lit', false); $('first').hidden = false; $('web').hidden = true; if (innerWidth < 360 || innerHeight < 480) desktop.window.place({ pin: 'bottom_right', width: 420, height: 560 }).catch(() => {}); const f = new Campfire($('firstFire')); f.level = .5; setInterval(() => { f.step(1 / FPS); f.draw(); }, 1000 / FPS); if (why) $('firstNote').textContent = why; }
+$('light').addEventListener('click', async () => {
+  const ask = names => desktop.permissions.request(names).catch(e => ({ error: e.message })); let got = await ask(['full-access']);
+  if (got['full-access'] === 'granted' && (got.overlay === 'prompt' || got['menu-bar'] === 'prompt')) got = await ask();
+  if (got['full-access'] === 'granted' && got.overlay === 'granted') return light().catch(e => { $('firstNote').textContent = '창을 바꾸지 못했어요: ' + e.message; });
+  $('firstNote').textContent = got.error ? '권한을 묻지 못했어요: ' + got.error : got['full-access'] === 'unavailable' ? '이 앱은 만든 사람과 같은 조직 안에서만 파일을 읽을 수 있어요.' : '파일 읽기와 창 띄우기를 허용해야 불이 타요. 다시 누르면 권한 창이 열려요.';
+  if (got['full-access'] === 'denied' || got.overlay === 'denied') $('light').onclick = () => desktop.permissions.manage().catch(() => {});
+});
+async function offer() {
+  const b = $('install'), s = await desktop?.install?.state().catch(() => 'unavailable'); if (s !== 'available' && s !== 'installed') return;
+  b.hidden = false; b.textContent = s === 'installed' ? '앱 열기' : '맥 앱으로 설치'; $('how').textContent = '설치하면 배경 없이 불만 화면 위에 떠서, Codex와 Claude Code가 쓰는 토큰에 반응해요.';
+  b.onclick = async () => { const r = await (s === 'installed' ? desktop.install.open() : desktop.install.request()).catch(e => e.message); if (r === 'installed' && s === 'available') { b.hidden = true; $('how').textContent = '설치를 시작했어요. 끝나면 맥의 응용 프로그램에서 토큰 불멍을 열어 주세요.'; setTimeout(offer, 9000); } else if (r === 'failed') $('how').textContent = '설치하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; };
+}
+setInterval(frame, 1000 / FPS); buildScene(); frame();
+(async () => {
+  desktop = await self.claude?.use?.('desktop').catch(() => null) ?? null; if (!desktop?.fs) { root.classList.remove('wait'); return offer(); }
+  desktop.app.dock.setIcon(icon()).catch(console.error); playing = false; burner.manual = null; burner.clear(); burner.live = burner.rate = tossed = 0;
+  if (await desktop.os.platform().catch(() => '') === 'win32') return firstRun('지금 버전은 맥에서만 기록을 읽을 수 있어요.');
+  const p = await desktop.permissions.state().catch(() => ({}));
+  if (p['full-access'] === 'granted' && p.overlay === 'granted') light().catch(e => firstRun('불을 켜지 못했어요: ' + e.message)); else firstRun();
+})();
+}
+</script>
+</body>
+</html>

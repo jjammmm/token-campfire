@@ -1,0 +1,23 @@
+{
+  "name": "token-campfire",
+  "productName": "토큰 불멍",
+  "version": "0.6.1",
+  "description": "AI가 토큰을 쓰는 속도만큼 타오르는 픽셀 아트 모닥불",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "debug": "FIRE_DEBUG=1 electron .",
+    "watch": "node app/watch.js",
+    "test": "node test/run.mjs",
+    "test:app": "node test/app.js",
+    "fit": "node scripts/fit.mjs",
+    "shots": "node scripts/shots.mjs",
+    "reel": "node scripts/reel.mjs",
+    "readme": "node scripts/readme.mjs",
+    "artifact": "node scripts/artifact.mjs",
+    "icon": "node scripts/icon.mjs",
+    "pack": "node scripts/pack.mjs"
+  },
+  "devDependencies": { "electron": "^45.8.2" }
+}

@@ -1,0 +1,30 @@
+// 숫자 표기, 변신 기준, 꺼짐과 재, 장면 전환을 시험한다
+import { createRequire } from 'node:module'; import { canvas } from '../scripts/shots.mjs';
+const need = createRequire(import.meta.url), { short, perSec, left, Burner, levelOf, rateOf, Spirit, Keeper } = need('../app/burn.js'), { Campfire, W } = need('../app/fire.js'), { widthOf } = need('../app/bubble.js'); let bad = 0;
+const check = (name, is, want = true) => { const ok = JSON.stringify(is) === JSON.stringify(want); if (!ok) bad++; console.log(ok ? '통과' : '실패', name, ok ? '' : `→ ${JSON.stringify(is)} / 기대 ${JSON.stringify(want)}`); };
+check('토큰 수 표기', [0, 15, 999, 1000, 1400, 9960, 14234, 142000, 999600, 1.4e6, 2.5e9, 7.1e12].map(short), ['0', '15', '999', '1k', '1.4k', '10k', '14.2k', '142k', '1M', '1.4M', '2.5B', '7.1T']);
+check('초당 표기', [perSec(15), perSec(1400)], ['15/s', '1.4k/s']); check('남은 시간', [8040e3, 60e3, 1, 4e8].map(left), ['2h 14m', '1m', '1m', '4d 15h']);
+check('말풍선이 그림 안에 들어간다', ['999k/s', '99.9M/s', '⌛23h 59m', '⌛29d 23h', 'zzz'].every(s => widthOf(s) + 8 <= W));
+check('세기와 속도를 오갈 수 있다', [10, 60, 120, 200].map(r => Math.round(rateOf(levelOf(r, 200), 200))), [10, 60, 120, 200]);
+{ const b = new Burner(); let t = 0; const run = s => { for (let i = 0; i < s * 10; i++) b.tick(.1, t += 100); }; b.start(1, t); run(5); const mid = b.rate; b.used(1, 1000, t); b.stop(1); run(2); const peak = b.rate; run(40); check('응답 중에 타고, 토큰이 오면 커지고, 끝나면 잦아든다', [mid > 30, peak > mid, b.rate], [true, true, 0]); }
+{ const run = (...plan) => { const s = new Spirit(), got = []; for (const [rate, sec, need = 500] of plan) for (let i = 0; i < sec * 4; i++) { const g = s.tick(.25, rate, need); if (g) got.push(g); } return got; }, when = (...plan) => { const s = new Spirit(), at = {}; let t = 0; for (const [rate, sec, need = 500] of plan) for (let i = 0; i < sec * 4; i++) { t += .25; const g = s.tick(.25, rate, need); if (g) at[g] ??= t; } return at; };
+  check('기준 아래에서는 변하지 않는다', run([450, 300]), []); check('500/s를 넘으면 불사조, 줄면 불로 돌아온다', run([900, 20], [0, 40]), ['phoenix', 'leave']); check('1k/s에 못 미치면 용은 나오지 않는다', run([950, 400]).includes('dragon'), false);
+  check('1k/s를 넘으면 불사조가 용으로 바뀐다', run([1500, 40]), ['phoenix', 'dragon']); { const at = when([5000, 12]); check('갑자기 넘어도 불사조가 날개를 편 다음에 바뀐다', at.dragon - at.phoenix >= 4 && at.dragon - at.phoenix < 5); }
+  check('같은 것은 쉬었다가 나온다', run([700, 120]), ['phoenix', 'leave']); check('불사조가 쉬는 동안에도 용은 나온다', run([700, 52], [3000, 10]), ['phoenix', 'leave', 'dragon']); check('용이 다녀가면 둘 다 쉰다', run([3000, 100]), ['phoenix', 'dragon', 'leave']);
+  check('끄면 변하지 않고, 나와 있던 것은 떠난다', [run([5000, 60, 0]), run([900, 20], [900, 1, 0])], [[], ['phoenix', 'leave']]); }
+{ const h = 3600e3, k = new Keeper(0), at = (t, on = false) => k.mood(t, on); check('5시간 전에는 숯불, 5시간이 지나면 꺼짐', [at(4.9 * h), at(5.1 * h)], ['fire', 'out']); k.work(5.2 * h); check('다시 일하면 살아난다', at(5.2 * h), 'fire');
+  k.limit('c', 8 * h); check('한도를 다 쓰면 재', at(6 * h), 'ash'); check('다른 AI가 일하면 탄다', at(6 * h, true), 'fire'); k.used('x', 6.1 * h); check('다른 AI가 토큰을 써도 한도는 그대로', at(6.2 * h), 'ash'); check('풀리는 순간 다시 피어난다', [at(8 * h + 1), k.reborn, at(12 * h), at(13.1 * h)], ['fire', true, 'fire', 'out']);
+  const j = new Keeper(0); j.limit('c', 3 * h); const was = j.mood(h, false); j.used('c', h); check('같은 AI가 토큰을 쓰면 한도가 풀린 것', [was, j.mood(h, false)], ['ash', 'fire']); }
+{ const f = new Campfire(canvas(), 5), run = s => { for (let i = 0; i < s * 24; i++) { f.step(1 / 24); if (i % 6 === 0) f.draw(); } f.draw(); }, tall = () => { for (let y = 0; y < f.canvas.height; y++) for (let x = 0; x < W; x++) if (f.all[y * W + x] >>> 24 === 255) return y; return f.canvas.height; }, floor = Campfire.FLOOR;
+  f.level = 1; run(8); const big = f.area(); f.level = 0; run(8); check('토큰이 끊기면 불꽃이 사라지고 숯불만 남는다', [big > 350, f.area() < 25, f.glow > .9], [true, true, true]);
+  f.turn('out'); run(40); check('꺼지면 불빛도 연기도 없고 화면이 쉰다', [f.glow, f.fume, f.area(), f.still, tall() < floor - 20], [0, 0, 0, 2, true]);
+  f.turn('fire'); f.level = .5; run(4); check('다시 일하면 불이 붙는다', f.area() > 70); f.level = 0; f.turn('ash'); run(60); check('재만 남는다', [f.area(), tall() > floor - 10, f.still], [0, true, 2]);
+  f.turn('fire', true); run(4); check('한도가 풀리면 불사조가 난다', f.beast?.kind, 'phoenix'); run(14); check('새 장작이 쌓인다', [f.beast, f.ash, tall() < floor - 20], [null, 0, true]);
+  f.turn('ash'); run(12); f.turn('fire'); f.level = .6; run(6); check('한도 중에 토큰이 나오면 바로 새 장작에 불이 붙는다', [f.beast, f.area() > 70], [null, true]);
+  for (const kind of ['phoenix', 'dragon']) { f.become(kind); run(6); const on = f.beast?.kind; f.beast.leave(); run(3); check(`${kind === 'dragon' ? '용이' : '불사조가'} 나왔다가 불로 돌아온다`, [on, f.beast], [kind, null]); }
+  f.become('phoenix'); run(5); f.become('dragon'); run(.5); const mid = [f.beast.kind, f.beast.leaving]; run(2.5); check('불사조가 녹은 다음에 용이 나온다', [mid, f.beast?.kind], [['phoenix', true], 'dragon']); f.release(); run(3); check('용이 떠나면 불만 남는다', f.beast, null);
+  f.become('phoenix'); run(3); f.become('dragon'); f.release(); run(3); check('바뀌는 도중에 떠나면 용은 나오지 않는다', f.beast, null);
+  { const inked = (a, b) => { let n = 0; for (let i = a * W; i < b * W; i++) if (f.all[i] >>> 24 === 255) n++; return n; }, H = f.canvas.height, foot = Campfire.FOOT; f.say = '15/s'; f.talk = true; f.level = 0; run(8); const above = inked(0, floor - 24); f.place(true); check('말풍선을 옮기는 순간에도 불이 비지 않는다', inked(floor - 20, floor) > 300, true); run(1);
+    check('말풍선을 아래에 두면 땅 밑에 뜨고 위는 비운다', [above > 100, f.canvas.height - H, inked(0, floor - 24), inked(H, H + foot) > 100, f.hit(W >> 1, H + 7)], [true, foot, 0, true, true]); f.place(false); run(1); check('다시 위로 옮기면 돌아온다', [f.canvas.height, inked(0, floor - 24) > 100], [H, true]); f.talk = false; }
+  f.level = 1.1; let sane = true; for (let i = 0; i < 90; i++) { f.wind = Math.sin(i) * 1.2; if (i % 9 === 0) f.toss(3); run(1); if (!(f.area() > 170 && f.area() < 1700) || f.back.some(v => !(v < 9))) sane = false; } check('거센 바람에 오래 태워도 불이 터지거나 꺼지지 않는다', sane); }
+process.exit(bad ? 1 : 0);
