@@ -160,7 +160,7 @@ check('바뀌는 도중에 떠나면 용은 나오지 않는다', fire.beast, nu
 // ─────────────────────────── 신호를 받아 사는 규칙 (Hearth)
 {
   const need = { phoenix: DEFAULTS.phoenix, dragon: DEFAULTS.dragon };
-  const make = () => new Hearth(new Campfire(canvas(), 3), { ...DEFAULTS, need });
+  const make = (more, calm) => new Hearth(new Campfire(canvas(), 3), { ...DEFAULTS, need, ...more }, calm);
   const line = (...parts) => parts.join('\t');
   let now = performance.now();
   const live = (hearth, seconds) => {
@@ -194,6 +194,21 @@ check('바뀌는 도중에 떠나면 용은 나오지 않는다', fire.beast, nu
   tired.hear(line('u', 2, 'x', 3000));
   live(tired, 2);
   check('다른 AI가 토큰을 쓰면 탄다', [tired.fire.mood, tired.burner.rate > 100], ['fire', true]);
+
+  const still = make({ pin: false }, () => true);
+  still.hear(line('g', 1, 'c'));
+  still.hear(line('u', 1, 'c', 30000));
+  let drawn = 0;
+  for (let i = 0; i < 6 * 24; i++) drawn += still.frame((now += 1000 / 24));
+  check(
+    '움직임을 줄인 컴퓨터에서는 1.5초마다 한 장면씩 넘기고, 장작을 던지거나 변신하지 않는다',
+    [drawn, still.spirit.flow > need.dragon, still.fire.beast, still.fire.sticks.length],
+    [4, true, null, 0],
+  );
+  const { t, pop } = still.fire;
+  still.settings.pin = true;
+  live(still, 1 / 24);
+  check('그때도 숫자는 바로 뜨고, 불은 제때 넘어간다', [pop, still.fire.pop, still.fire.t], [0, 1, t]);
 
   const show = make();
   show.show('big');

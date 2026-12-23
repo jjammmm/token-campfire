@@ -4,6 +4,7 @@ import { Burner, Keeper, Spirit, left, levelOf, perSec } from './burn.js';
 
 export const FPS = 24;
 const REST_FRAMES = [1, 2, 6]; // 숯불일 때는 초당 12장, 꺼졌을 때는 4장으로 쉰다
+const STILL = 1.5; // 움직임을 줄인 컴퓨터에서 한 장면을 보여 주는 시간 (초)
 const SCENE = 13; // 장면 미리 보기의 길이 (초)
 const HOVER = 900; // 마우스가 멈춘 뒤에도 말풍선을 남겨 두는 시간 (ms)
 const isBeast = kind => kind === 'phoenix' || kind === 'dragon';
@@ -147,19 +148,26 @@ export class Hearth {
 
   draw(dt, now) {
     const { fire } = this;
-    if (this.calm()) {
-      // 움직임을 줄인 컴퓨터에서는 1.5초마다 한 장면씩 넘긴다
-      if (now - this.stillAt < 1500 && fire.mood === this.stillMood) return false;
-      this.stillAt = now;
-      this.stillMood = fire.mood;
-      for (let i = 0; i < 1.5 * FPS; i++) fire.step(1 / FPS);
-      fire.sparks = [];
-      fire.draw(1.5);
-      return true;
-    }
+    if (this.calm()) return this.drawStill(now);
     const n = Math.max(1, Math.min(6, Math.round(dt * FPS)));
     for (let i = 0; i < n; i++) fire.step(Math.min(0.25, dt) / n);
     fire.draw(dt);
+    return true;
+  }
+
+  /** 움직임을 줄인 컴퓨터에서는 1.5초마다 한 장면씩 넘긴다. 말풍선은 그때를 기다리지 않고 바로 뜨고 사라진다 */
+  drawStill(now) {
+    const { fire } = this;
+    const next = now - this.stillAt >= STILL * 1000 || fire.mood !== this.stillMood;
+    if (!next && fire.pop === Number(fire.talk)) return false;
+    if (next) {
+      this.stillAt = now;
+      this.stillMood = fire.mood;
+      for (let i = 0; i < STILL * FPS; i++) fire.step(1 / FPS);
+      fire.sparks = [];
+    }
+    fire.pop = Number(fire.talk);
+    fire.draw(STILL);
     return true;
   }
 }
