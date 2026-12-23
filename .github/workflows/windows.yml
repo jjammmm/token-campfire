@@ -57,3 +57,12 @@ jobs:
           name: 토큰 불멍 윈도우용
           path: dist/토큰 불멍
           retention-days: 7 # 앱이 커서 오래 두면 무료로 쓰는 자리가 찬다
+  probe:
+    name: 임시 점검
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - *code
+      - *node
+      - *parts
+      - run: node test/probe/run.mjs plain,mouse opacity nohw,opacity noignore,opacity nooccl,opacity mac,opacity cpu,opacity warpoff,opacity nohw
