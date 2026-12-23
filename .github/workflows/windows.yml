@@ -3,7 +3,7 @@
 name: 윈도우용 앱
 on:
   push:
-    branches: [windows]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
