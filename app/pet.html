@@ -29,20 +29,25 @@
         bottom: auto;
         top: 0;
       }
+      /* 이 글이 나올 때는 불이 작아서 창의 위쪽 절반이 비어 있다 */
       #notice {
         position: absolute;
         left: 50%;
-        bottom: 0;
-        transform: translateX(-50%);
+        bottom: 50%;
+        transform: translate(-50%, -4px);
+        box-sizing: border-box;
+        width: max-content;
+        max-width: 100%;
         margin: 0;
-        padding: 3px 10px;
+        padding: 4px 10px;
         background: #1d1210;
         color: #ffe9c4;
         font:
-          13px/1.6 'Apple SD Gothic Neo',
+          13px/1.4 'Apple SD Gothic Neo',
           'Malgun Gothic',
           sans-serif;
-        white-space: nowrap;
+        text-align: center;
+        word-break: keep-all;
       }
     </style>
   </head>

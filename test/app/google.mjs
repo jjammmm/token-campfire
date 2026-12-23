@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { Talk, add, gemini, tokens } from '../fake.mjs';
 import { check, until } from '../kit.mjs';
-import { home, run, seen } from './kit.mjs';
+import { home, pick, run, seen } from './kit.mjs';
 
 const session = path.join(home, '.gemini/tmp/p/chats/session-1.jsonl');
 
@@ -20,6 +20,17 @@ run(
       await until(() => pet.js(`${notice}.hidden ? '' : ${notice}.textContent`)),
       '아직 AI가 일한 기록이 없어요',
     );
+    const wide = await pet.js('innerWidth');
+    pick(seen.menu, '크기', '작게').click();
+    await until(async () => (await pet.js('innerWidth')) < wide);
+    check(
+      '가장 작은 크기에서도 글이 잘리거나 장작을 가리지 않는다',
+      await pet.js(`((text, box) =>
+        text.scrollWidth <= text.clientWidth && box.left >= 0 && box.right <= innerWidth &&
+        box.top >= 0 && box.bottom <= innerHeight / 2
+      )(${notice}, ${notice}.getBoundingClientRect())`),
+    );
+    pick(seen.menu, '크기', '보통').click();
 
     const talk = new Talk(path.join(home, '.gemini/antigravity/conversations/a.db'));
     talk.step(0, 14, 3);

@@ -1,5 +1,6 @@
 // 윈도우에서만 다른 것 (system/windows.js): 화면 배율 125%, 작업 표시줄의 그림과 설명. 맥에서도 윈도우용 코드로 켜서 시험한다
 import { Menu, screen } from 'electron';
+import { DEFAULTS, DOTS } from '../../app/settings.js';
 import { answer, ask } from '../fake.mjs';
 import { check, until, wait } from '../kit.mjs';
 import { barText, pick, run, seen, write } from './kit.mjs';
@@ -15,23 +16,28 @@ run(async pet => {
       box.height * devicePixelRatio / canvas.height,
       box.width <= innerWidth && box.height <= innerHeight,
     ])(hearth.fire, hearth.fire.canvas.getBoundingClientRect())`);
-  const exact = async size => {
+  const exact = async step => {
+    const size = Math.round(DOTS[step] * 1.25);
     const [x, y, fits] = await dots();
     return Math.abs(x - size) < 0.01 && Math.abs(y - size) < 0.01 && fits;
   };
   check('화면 배율이 125%다', screen.getPrimaryDisplay().scaleFactor, 1.25);
-  check('점 하나가 화면의 픽셀에 딱 맞는다', await exact(6));
+  check('점 하나가 화면의 픽셀에 딱 맞는다', await exact(DEFAULTS.size));
 
   const home = win.getBounds();
-  for (const size of ['작게', '크게', '최대', '보통', '작게', '보통']) {
-    menu('크기', size).click();
+  const names = ['작게', '보통', '크게', '최대'];
+  const sharp = [];
+  for (const step of [0, 1, 2, 3, 0, 1]) {
+    menu('크기', names[step]).click();
     await wait(250);
+    sharp.push(await exact(step));
   }
+  check('어느 크기에서나 점이 픽셀에 딱 맞고 그림이 잘리지 않는다', sharp.every(Boolean) || sharp);
   const now = win.getBounds();
   check(
     '크기를 여러 번 바꿔도 창이 조금씩 커지거나 밀리지 않는다',
-    [now.width - home.width, now.height - home.height, Math.abs(now.x - home.x) <= 1, await exact(6)],
-    [0, 0, true, true],
+    [now.width - home.width, now.height - home.height, Math.abs(now.x - home.x) <= 1],
+    [0, 0, true],
   );
 
   // ─────────────────────────── 작업 표시줄

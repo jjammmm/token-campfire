@@ -3,7 +3,7 @@ import { widthOf } from '../app/art/bubble.js';
 import { GW } from '../app/art/kit.js';
 import { Burner, Keeper, Spirit, left, levelOf, perSec, rateOf, short } from '../app/burn.js';
 import { menuOf, pack, press } from '../app/menu.js';
-import { DEFAULTS, SPEED_MAX, SPEED_MIN, Settings, nudge, readSpeed } from '../app/settings.js';
+import { DEFAULTS, DOTS, SPEED_MAX, SPEED_MIN, Settings, nudge, readSpeed } from '../app/settings.js';
 import { check, result } from './kit.mjs';
 
 const HOUR = 3600e3;
@@ -145,12 +145,12 @@ const store = (saved = {}) => {
     Object.keys(DEFAULTS).map(key => settings[key]),
     Object.values(DEFAULTS),
   );
-  const { all, ...shared } = store({ full: 100, pin: 0, low: 1, dot: 4 });
+  const { all, ...shared } = store({ full: 100, pin: 0, low: 1, size: 2 });
   const mine = new Settings(shared);
   check(
     '저장한 값을 이어 쓴다',
     [mine.full, mine.pin, mine.low, mine.dot, mine.dragon],
-    [100, false, true, 4, DEFAULTS.dragon],
+    [100, false, true, DOTS[2], DEFAULTS.dragon],
   );
   const other = new Settings(shared);
   other.change('phoenix', 320);
@@ -163,9 +163,9 @@ const store = (saved = {}) => {
   other.change('dragon', 1e9);
   check('속도는 정해진 범위 안으로 맞춘다', [other.full, other.dragon], [SPEED_MIN, SPEED_MAX]);
   all.set('fire.full', '{깨진 값');
-  all.set('fire.dot', '6');
+  all.set('fire.size', DOTS.length);
   const broken = new Settings(shared);
-  check('이상한 값은 처음 값으로 돌린다', [broken.full, broken.dot], [DEFAULTS.full, DEFAULTS.dot]);
+  check('이상한 값은 처음 값으로 돌린다', [broken.full, broken.size], [DEFAULTS.full, DEFAULTS.size]);
   const need = [mine.need];
   mine.change('beasts', false);
   need.push(mine.need);
@@ -200,6 +200,7 @@ const store = (saved = {}) => {
   check('오늘 쓴 토큰을 보여 준다', items[0].label, '오늘 14.2k 토큰');
   check('메뉴에는 함수가 들어 있지 않다', JSON.parse(JSON.stringify(items)), items);
   const size = find(items, '크기').submenu;
+  check('크기 메뉴의 단계마다 크기가 있다', size.length, DOTS.length);
   check(
     '지금 고른 것에 표시한다',
     size.map(item => item.checked),
@@ -208,7 +209,7 @@ const store = (saved = {}) => {
   press(find(size, '크게').id);
   press(find(find(items, '장면 미리 보기').submenu, '용').id);
   press('없는 이름');
-  check('누르면 그 일을 한다', done, [['dot', 7], 'dragon']);
+  check('누르면 그 일을 한다', done, [['size', 2], 'dragon']);
   check(
     '자동으로 켜기는 고를 수 있을 때만 나온다',
     [null, true].map(login => !!find(menuOf({ ...state, login }, act), '로그인할 때 자동으로 켜기')),

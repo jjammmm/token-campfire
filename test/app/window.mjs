@@ -1,11 +1,11 @@
 // 창과 메뉴: 투명한 창, 클릭 통과, 끌기, 크기와 말풍선 위치, 자동으로 켜기, 숨기기
 import { screen } from 'electron';
 import { FLOOR, FOOT, GH, GW } from '../../app/art/kit.js';
-import { DEFAULTS } from '../../app/settings.js';
+import { DEFAULTS, DOTS } from '../../app/settings.js';
 import { check, until, wait } from '../kit.mjs';
 import { alphaOf, app, mouse, pick, run, seen, toggleLogin } from './kit.mjs';
 
-const { dot } = DEFAULTS;
+const dot = DOTS[DEFAULTS.size];
 const [W, H] = [GW * dot, GH * dot]; // 처음 창 크기
 const menu = (...names) => pick(seen.menu, ...names);
 
@@ -70,19 +70,20 @@ run(async pet => {
   {
     const was = win.getBounds();
     pick(popup, '크기', '크게').click();
-    const big = await until(() => size()[0] === GW * 7 && win.getBounds());
+    const big = await until(() => size()[0] === GW * DOTS[2] && win.getBounds());
     check(
       '크기를 바꾸면 바닥이 제자리에 있다',
       [big.width, big.height, big.y + big.height, big.x + big.width / 2],
-      [GW * 7, GH * 7, was.y + was.height, was.x + was.width / 2],
+      [GW * DOTS[2], GH * DOTS[2], was.y + was.height, was.x + was.width / 2],
     );
   }
   check('메뉴 막대 메뉴에도 반영된다', await until(() => menu('크기', '크게').checked));
   menu('크기', '작게').click();
-  check('메뉴 막대에서도 바꿀 수 있다', await until(() => size()[0] === GW * 4 && size()), [GW * 4, GH * 4]);
+  const small = [GW * DOTS[0], GH * DOTS[0]];
+  check('메뉴 막대에서도 바꿀 수 있다', await until(() => size()[0] === small[0] && size()), small);
   menu('크기', '최대').click();
-  await until(() => size()[0] === GW * 10);
-  check('가장 큰 크기에서도 잘리지 않는다', size(), [GW * 10, GH * 10]);
+  await until(() => size()[0] === GW * DOTS[3]);
+  check('가장 큰 크기에서도 잘리지 않는다', size(), [GW * DOTS[3], GH * DOTS[3]]);
   menu('크기', '보통').click();
   await until(() => size()[0] === W);
 

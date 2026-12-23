@@ -5,7 +5,7 @@ import { GH, clamp, paste } from '../app/art/kit.js';
 import { mini } from '../app/art/mini.js';
 import { levelOf, perSec, rateOf, short } from '../app/burn.js';
 import { FPS, Hearth } from '../app/hearth.js';
-import { DEFAULTS } from '../app/settings.js';
+import { DEFAULTS, DOTS } from '../app/settings.js';
 import { Story } from './story.js';
 
 const $ = id => document.getElementById(id);
@@ -131,7 +131,7 @@ for (const canvas of [scene, $('fire')]) {
     if (Math.abs(e.movementX) > 3) fire.wind = clamp(e.movementX / 26, -1, 1);
   });
 }
-$('fire').style.width = `${fire.canvas.width * settings.dot}px`;
+$('fire').style.width = `${fire.canvas.width * DOTS[settings.size]}px`;
 new ResizeObserver(build).observe(stage);
 build();
 play(true);

@@ -50,7 +50,7 @@ function change(key, value) {
   const foot = footOf();
   settings.change(key, value);
   dress();
-  if (key === 'dot' || key === 'low') {
+  if (key === 'size' || key === 'low') {
     document.body.classList.toggle('hang', key === 'low');
     fit(foot);
   }

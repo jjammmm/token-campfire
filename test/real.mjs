@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { FLOOR, GH, GW } from '../app/art/kit.js';
-import { DEFAULTS } from '../app/settings.js';
+import { DEFAULTS, DOTS } from '../app/settings.js';
 import { at } from '../scripts/kit.mjs';
 import { about } from '../scripts/pack/code.mjs';
 import { add, answer, ask } from './fake.mjs';
@@ -26,7 +26,7 @@ const near = (is, want) => (is.every((v, i) => Math.abs(v - want[i]) <= 2) ? wan
 class App {
   constructor(scale) {
     this.scale = scale;
-    this.dot = Math.round(DEFAULTS.dot * scale); // 모닥불의 점 하나가 화면에서 차지하는 픽셀 수
+    this.dot = Math.round(DOTS[DEFAULTS.size] * scale); // 모닥불의 점 하나가 화면에서 차지하는 픽셀 수
     this.home = fs.mkdtempSync(path.join(os.tmpdir(), 'fire-real-'));
     this.write(ask('어제 하던 일', Date.now() - 600e3));
     this.program = this.open();

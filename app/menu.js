@@ -1,6 +1,5 @@
 // 우클릭 메뉴와 메뉴 막대 메뉴의 항목. 화면에 띄우는 일은 main.js가 한다.
 import { short } from './burn.js';
-import { DOTS } from './settings.js';
 
 const SCENES = [
   ['가장 큰 불', 'big'],
@@ -48,8 +47,8 @@ export function menuOf({ settings, today, shown, login, barText }, act) {
     ...(barText ? [bar] : []),
     pick(
       '크기',
-      'dot',
-      ['작게', '보통', '크게', '최대'].map((label, i) => [label, DOTS[i]]),
+      'size',
+      ['작게', '보통', '크게', '최대'].map((label, step) => [label, step]),
     ),
     { label: '토큰 속도 기준…', click: act.speeds },
     {
