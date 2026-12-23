@@ -6,12 +6,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { FLOOR, GH, GW } from '../app/art/kit.js';
-import { menuOf } from '../app/menu.js';
 import { DEFAULTS } from '../app/settings.js';
 import { at } from '../scripts/kit.mjs';
 import { about } from '../scripts/pack/code.mjs';
 import { add, answer, ask } from './fake.mjs';
-import { click, drag, hand, letGo, openPaper, windowsOf } from './hand.mjs';
+import { KEY, click, drag, hand, letGo, openPaper, windowsOf } from './hand.mjs';
 import { LIVELY, check, result, until, users, wait } from './kit.mjs';
 
 const NAME = about.productName;
@@ -60,13 +59,23 @@ class App {
     return (await windowsOf(NAME)).length > windows;
   }
 
-  /** 열려 있는 메뉴에서 이름이 label로 시작하는 항목을 키보드로 고른다 */
+  /** 이름이 name에 맞는 단추나 메뉴 항목의 한가운데. 작업 표시줄에서도 찾는다 */
+  async button(name) {
+    const place = await until(() => hand('button', name, NAME), 3000);
+    if (!place) throw new Error(`'${name}'을 찾지 못했다`);
+    return place.split('|').map(Number);
+  }
+
+  /** 열려 있는 메뉴에서 고른다. 작업 표시줄에서 뜬 메뉴에는 방향키가 가지 않아서 늘 마우스로 누른다 */
   async choose(label) {
-    const look = { settings: DEFAULTS, today: 0, shown: true, login: false, barText: false };
-    const items = menuOf(look, {}).filter(item => item.type !== 'separator' && item.enabled !== false);
-    const place = items.findIndex(item => item.label.startsWith(label)) + 1;
-    await hand('keys', `{DOWN ${place}}{ENTER}`);
-    await wait(500);
+    await click('left', await this.button(label));
+  }
+
+  /** 모닥불이 있는 자리를 지켜본다. 초당 [찍은 수, 달라진 수] */
+  async watch(seconds) {
+    const { left, top, width, height } = await this.find(NAME);
+    const seen = await hand('watch', left, top, width, height, seconds * 1000);
+    return seen.split('|').map(count => Math.round(count / seconds));
   }
 
   async quit() {
@@ -97,9 +106,8 @@ async function touch(app) {
   {
     const seconds = 3;
     const before = await hand('cpu', NAME);
-    const seen = await hand('watch', pet.left, pet.top, pet.width, pet.height, seconds * 1000);
+    const [taken, changed] = await app.watch(seconds);
     const busy = Math.round((((await hand('cpu', NAME)) - before) / seconds) * 100);
-    const [taken, changed] = seen.split('|').map(count => Math.round(count / seconds));
     check(`불이 움직인다: 초당 ${changed}번 (${taken}번 찍음, 한 코어의 ${busy}%)`, changed >= 15);
   }
 
@@ -138,22 +146,15 @@ async function touch(app) {
 
 /** 작업 표시줄의 작은 모닥불로 숨기고, 앱을 다시 열어 불러낸다 */
 async function bar(app) {
-  const button = name =>
-    until(async () => {
-      const place = await hand('button', name, NAME);
-      return place && place.split('|').map(Number);
-    }, 3000);
-  await click('left', await button('Hidden Icons|숨겨진 아이콘'));
-  const mini = await button(`${NAME}: 오늘`);
-  check('작업 표시줄에 작은 모닥불이 있다', !!mini);
+  await click('left', await app.button('Hidden Icons|숨겨진 아이콘'));
+  const mini = await app.button(`${NAME}: 오늘`);
   await hand('move', ...mini);
   await wait(1500);
   await shoot('작업 표시줄');
   await click('left', mini);
   await shoot('작업 표시줄 메뉴');
-  // 여기서 뜬 메뉴에는 방향키가 가지 않는다. 마우스로 고른다
-  await click('left', await button('모닥불 숨기기'));
-  check('작은 모닥불을 눌러 숨길 수 있다', await until(async () => !(await app.find(NAME))));
+  await app.choose('모닥불 숨기기');
+  check('작업 표시줄의 작은 모닥불을 눌러 숨길 수 있다', await until(async () => !(await app.find(NAME))));
   const [code] = await once(app.open(), 'exit');
   check('숨긴 채로 앱을 다시 열면 나타난다', [code, !!(await until(() => app.find(NAME)))], [0, true]);
 }
@@ -171,8 +172,50 @@ async function login(app) {
   check('다시 고르면 내려온다', await flip(), []);
 }
 
+/** 데스크톱을 새로 만들어 옮겨 가도, 다른 앱이 화면을 가득 채워도 모닥불이 보인다 */
+async function everywhere(app) {
+  const seen = async name => {
+    await shoot(name);
+    return (await app.watch(2))[1] > 5;
+  };
+  await hand('press', KEY.win, KEY.ctrl, KEY.d);
+  await wait(2000);
+  const away = (await hand('front')) !== PAPER;
+  check('다른 데스크톱에서도 보인다', [away, await seen('다른 데스크톱')], [true, true]);
+  await hand('press', KEY.win, KEY.ctrl, KEY.f4); // 만든 데스크톱을 닫고 돌아온다
+  await wait(2000);
+
+  const tall = async () => (await windowsOf('pwsh')).find(win => win.title === PAPER).height;
+  const was = await tall();
+  await click('left', [200, 300]);
+  await hand('keys', '{F11}');
+  await wait(1000);
+  check('전체 화면에서도 보인다', [(await tall()) > was, await seen('전체 화면')], [true, true]);
+  await hand('keys', '{F11}');
+  await wait(1000);
+}
+
+/** 컴퓨터가 바빠 앱이 한동안 답하지 못하면 윈도우가 마우스 소식을 말없이 끊는다. 그래도 곧 다시 누를 수 있어야 한다 */
+async function freeze(app) {
+  const { pid } = app.program;
+  await hand('pause', pid);
+  for (let i = 0; i < 20; i++) await hand('move', 200 + i, 300);
+  await hand('resume', pid);
+  await wait(1000);
+  const { length } = await windowsOf(NAME);
+  const start = Date.now();
+  const back = await until(async () => {
+    await hand('move', 200, 300);
+    await click('right', await app.coal());
+    return app.hasMenu(length);
+  }, 30e3);
+  check(`한동안 멈췄던 뒤에도 불을 누를 수 있다 (${Math.round((Date.now() - start) / 1000)}초 뒤)`, back);
+  await hand('keys', '{ESC}');
+  await wait(500);
+}
+
 const PASSES = [
-  { scale: 1, steps: [touch, bar, login] },
+  { scale: 1, steps: [touch, bar, login, everywhere, freeze] },
   { scale: 1.5, steps: [touch] },
 ];
 

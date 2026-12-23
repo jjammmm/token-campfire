@@ -15,6 +15,9 @@ export async function hand(...order) {
 }
 export const letGo = () => helper.kill();
 
+/** 함께 누를 키의 번호: hand('press', KEY.win, KEY.d) */
+export const KEY = { win: 0x5b, ctrl: 0x11, d: 0x44, f4: 0x73 };
+
 export async function click(button, [x, y]) {
   await hand('move', x, y);
   await wait(150);
@@ -47,10 +50,18 @@ export async function windowsOf(program) {
   });
 }
 
-/** 화면을 가득 채우는 하얀 창을 띄운다. 모닥불 뒤에 놓을 다른 앱이다 */
+/** 화면을 채우는 하얀 창을 띄운다. 모닥불 뒤에 놓을 다른 앱이다. F11을 누르면 작업 표시줄까지 덮는 전체 화면이 된다 */
 export const openPaper = title =>
   shell(
     '-Command',
     `Add-Type -AssemblyName System.Windows.Forms
-    ([Windows.Forms.Form]@{ Text = '${title}'; WindowState = 'Maximized'; BackColor = 'White' }).ShowDialog()`,
+    $paper = [Windows.Forms.Form]@{ Text = '${title}'; WindowState = 'Maximized'; BackColor = 'White' }
+    $paper.add_KeyDown({
+      if ($_.KeyCode -ne 'F11') { return }
+      $border = if ($paper.FormBorderStyle -eq 'None') { 'Sizable' } else { 'None' }
+      $paper.WindowState = 'Normal'
+      $paper.FormBorderStyle = $border
+      $paper.WindowState = 'Maximized'
+    })
+    $paper.ShowDialog()`,
   );

@@ -18,6 +18,9 @@ public static class Desk {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern void mouse_event(int what, int x, int y, int data, IntPtr more);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, int what, IntPtr more);
+  [DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr process);
+  [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr process);
 
   static string Title(IntPtr window) {
     var text = new StringBuilder(200);
@@ -51,6 +54,13 @@ function Move-Mouse([int]$x, [int]$y) {
   $across = [Math]::Floor($x * 65536 / $screen.Width) + 1
   $down = [Math]::Floor($y * 65536 / $screen.Height) + 1
   [Desk]::mouse_event(0x8001, $across, $down, 0, 0)
+}
+
+# 키들을 함께 눌렀다 뗀다. SendKeys로는 윈도우 키를 누를 수 없다
+function Press-Keys([byte[]]$keys) {
+  foreach ($key in $keys) { [Desk]::keybd_event($key, 0, 0, 0) }
+  [Array]::Reverse($keys)
+  foreach ($key in $keys) { [Desk]::keybd_event($key, 0, 2, 0) }
 }
 
 # 화면의 한 곳을 time밀리초 동안 거듭 찍어 "찍은 수|앞의 것과 달라진 수"
@@ -102,6 +112,9 @@ while ($null -ne ($line = $orders.ReadLine())) {
     'down' { [Desk]::mouse_event($buttons[$with[0]][0], 0, 0, 0, 0) }
     'up' { [Desk]::mouse_event($buttons[$with[0]][1], 0, 0, 0, 0) }
     'keys' { [Windows.Forms.SendKeys]::SendWait($with[0]) }
+    'press' { Press-Keys $with }
+    'pause' { [Desk]::NtSuspendProcess((Get-Process -Id $with[0]).Handle) }
+    'resume' { [Desk]::NtResumeProcess((Get-Process -Id $with[0]).Handle) }
     'front' { [Desk]::Front() }
     'windows' { [Desk]::Windows(@(Get-Process $with[0] -ErrorAction Ignore | ForEach-Object Id)) }
     'about' { (Get-Item $with[0]).VersionInfo | ForEach-Object { "$($_.FileDescription)|$($_.ProductVersion)" } }
