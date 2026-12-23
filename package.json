@@ -1,7 +1,7 @@
 {
   "name": "token-campfire",
   "productName": "토큰 불멍",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "AI가 토큰을 쓰는 속도만큼 타오르는 픽셀 아트 모닥불",
   "private": true,
   "type": "module",
