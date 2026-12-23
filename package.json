@@ -13,6 +13,7 @@
     "preview": "node scripts/preview.mjs",
     "test": "node test/run.mjs",
     "test:app": "node test/app.mjs",
+    "test:real": "node test/real.mjs",
     "check": "eslint . && prettier --check .",
     "tidy": "eslint --fix . && prettier --write .",
     "fit": "node scripts/fit.mjs",
