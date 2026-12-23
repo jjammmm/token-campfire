@@ -23,11 +23,12 @@ const run = ([name, ...args]) =>
         out += text;
       });
     }
-    p.on('close', code => {
-      console.log(`━━ ${name}: ${code ? '실패' : '통과'}\n${out}`);
-      done(code);
+    p.on('close', (code, signal) => {
+      const good = code === 0; // 도중에 죽으면 code가 없다
+      console.log(`━━ ${name}: ${good ? '통과' : `실패 (${signal ?? code})`}\n${out}`);
+      done(good);
     });
   });
 
-const codes = await together(PARTS, run);
-process.exit(codes.some(Boolean) ? 1 : 0);
+const good = await together(PARTS, run);
+process.exit(good.every(Boolean) ? 0 : 1);
