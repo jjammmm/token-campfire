@@ -47,6 +47,8 @@ function label() {
     InternalName: productName,
     OriginalFilename: path.basename(exe),
     Comments: description,
+    FileVersion: version, // 그냥 두면 0.7.0.0처럼 적힌다
+    ProductVersion: version,
   });
   info.outputToResourceEntries(resource.entries);
   resource.outputResource(program);
