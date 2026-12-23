@@ -1,6 +1,6 @@
-# 진짜 마우스, 키보드, 화면 (윈도우). test/real.mjs가 한 줄에 하나씩 시키면 하고, 한 줄로 답한다.
+# 진짜 마우스, 키보드, 화면 (윈도우). hand.mjs가 한 줄에 하나씩 시키면 하고, 한 줄로 답한다.
 # 한 줄은 할 일과 필요한 값들이고 탭으로 나눈다
-Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes
 Add-Type @'
 using System;
 using System.Collections.Generic;
@@ -75,6 +75,19 @@ function Watch-Screen([int]$left, [int]$top, [int]$width, [int]$height, [int]$ti
   "$shots|$changes"
 }
 
+# 작업 표시줄이나 거기서 펼친 상자에서, 이름이 name에 맞는 단추의 한가운데 "가로|세로"
+function Find-Button([string]$name) {
+  $any = [Windows.Automation.Condition]::TrueCondition
+  $places = [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $any) |
+    Where-Object { $_.Current.ClassName -in 'Shell_TrayWnd', 'TopLevelWindowForOverflowXamlIsland' }
+  foreach ($button in $places | ForEach-Object { $_.FindAll('Descendants', $any) }) {
+    if ($button.Current.Name -notmatch $name) { continue }
+    $box = $button.Current.BoundingRectangle
+    return "$([int]($box.X + $box.Width / 2))|$([int]($box.Y + $box.Height / 2))"
+  }
+}
+
+$autoRun = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' # 로그인할 때 켜지는 앱의 목록
 $utf8 = [Text.UTF8Encoding]::new($false)
 $orders = [IO.StreamReader]::new([Console]::OpenStandardInput(), $utf8)
 [Console]::OutputEncoding = $utf8
@@ -90,7 +103,10 @@ while ($null -ne ($line = $orders.ReadLine())) {
     'front' { [Desk]::Front() }
     'windows' { [Desk]::Windows(@(Get-Process $with[0] -ErrorAction Ignore | ForEach-Object Id)) }
     'about' { (Get-Item $with[0]).VersionInfo | ForEach-Object { "$($_.FileDescription)|$($_.ProductVersion)" } }
+    'cpu' { (Get-Process $with[0] | Measure-Object CPU -Sum).Sum }
     'watch' { Watch-Screen @with }
+    'button' { Find-Button @with }
+    'login' { $list = Get-Item $autoRun; @($list.GetValueNames() | ForEach-Object { $list.GetValue($_) }) -join "`t" }
     'icon' { [Drawing.Icon]::ExtractAssociatedIcon($with[0]).ToBitmap().Save($with[1]) }
     'shoot' {
       $size = [Windows.Forms.SystemInformation]::VirtualScreen.Size

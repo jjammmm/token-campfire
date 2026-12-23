@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import electron from 'electron';
-import { together, until, users } from './kit.mjs';
+import { LIVELY, together, until, users } from './kit.mjs';
 
 const onMac = process.platform === 'darwin';
 const PARTS = [
@@ -26,7 +26,7 @@ const PARTS = [
 
 async function run({ file, title, env, flags = [] }) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'fire-app-'));
-  const app = spawn(electron, [...flags, path.join(import.meta.dirname, 'app', `${file}.mjs`)], {
+  const app = spawn(electron, [LIVELY, ...flags, path.join(import.meta.dirname, 'app', `${file}.mjs`)], {
     env: {
       ...process.env,
       FIRE_HOME: home,
