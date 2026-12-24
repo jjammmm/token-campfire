@@ -54,7 +54,7 @@ check(
 
 // ─────────────────────────── 변신
 {
-  const NEED = { phoenix: 500, dragon: 1000 };
+  const NEED = { dragon: 500, phoenix: 1000 };
   // 계획: [초당 토큰, 몇 초 동안, 기준] …  → 일어난 일 [무엇, 몇 초에]
   const run = (...plan) => {
     const spirit = new Spirit();
@@ -71,27 +71,31 @@ check(
   };
   const names = (...plan) => run(...plan).map(([name]) => name);
   check('기준 아래에서는 변하지 않는다', names([450, 300]), []);
-  check('불사조의 기준을 넘으면 불사조, 줄면 불로 돌아온다', names([900, 20], [0, 40]), ['phoenix', 'leave']);
-  check('용의 기준에 못 미치면 용은 나오지 않는다', names([950, 400]).includes('dragon'), false);
-  check('용의 기준을 넘으면 불사조가 용으로 바뀐다', names([1500, 40]), ['phoenix', 'dragon']);
+  check('용의 기준을 넘으면 용, 줄면 불로 돌아온다', names([900, 20], [0, 40]), ['dragon', 'leave']);
+  check('불사조의 기준에 못 미치면 불사조는 나오지 않는다', names([950, 400]).includes('phoenix'), false);
+  check('불사조의 기준을 넘으면 용이 불사조로 바뀐다', names([1500, 40]), ['dragon', 'phoenix']);
   {
-    const [[, phoenix], [, dragon]] = run([5000, 12]);
-    check('갑자기 넘어도 불사조가 날개를 편 다음에 바뀐다', dragon - phoenix >= 4 && dragon - phoenix < 5);
+    const [[, dragon], [, phoenix]] = run([5000, 12]);
+    check('갑자기 넘어도 용이 다 오른 다음에 바뀐다', phoenix - dragon >= 5 && phoenix - dragon < 6);
   }
-  check('같은 것은 쉬었다가 나온다', names([700, 120]), ['phoenix', 'leave']);
-  check('불사조가 쉬는 동안에도 용은 나온다', names([700, 52], [3000, 10]), ['phoenix', 'leave', 'dragon']);
-  check('용이 다녀가면 둘 다 쉰다', names([3000, 100]), ['phoenix', 'dragon', 'leave']);
+  check('같은 것은 쉬었다가 나온다', names([700, 120]), ['dragon', 'leave']);
+  check('용이 쉬는 동안에도 불사조는 나온다', names([700, 52], [3000, 10]), ['dragon', 'leave', 'phoenix']);
+  check('불사조가 다녀가면 둘 다 쉰다', names([3000, 100]), ['dragon', 'phoenix', 'leave']);
   check(
     '끄면 변하지 않고, 나와 있던 것은 떠난다',
     [names([5000, 60, null]), names([900, 20], [900, 1, null])],
-    [[], ['phoenix', 'leave']],
+    [[], ['dragon', 'leave']],
   );
   check(
     '기준을 낮추면 더 일찍 변한다',
-    [names([2000, 10]), names([2000, 10, { phoenix: 100, dragon: 600 }])],
-    [['phoenix'], ['phoenix', 'dragon']],
+    [names([2000, 10]), names([2000, 10, { dragon: 100, phoenix: 600 }])],
+    [['dragon'], ['dragon', 'phoenix']],
   );
-  check('용의 기준이 더 낮으면 용만 나온다', names([700, 30, { phoenix: 500, dragon: 300 }]), ['dragon']);
+  check(
+    '불사조의 기준이 용보다 높지 않으면 불사조만 나온다',
+    [names([700, 30, { dragon: 500, phoenix: 300 }]), names([700, 30, { dragon: 300, phoenix: 300 }])],
+    [['phoenix'], ['phoenix']],
+  );
 }
 
 // ─────────────────────────── 꺼짐과 재
@@ -169,7 +173,7 @@ const store = (saved = {}) => {
   const need = [mine.need];
   mine.change('beasts', false);
   need.push(mine.need);
-  check('변하지 않게 하면 기준이 없다', need, [{ phoenix: 320, dragon: DEFAULTS.dragon }, null]);
+  check('변하지 않게 하면 기준이 없다', need, [{ dragon: DEFAULTS.dragon, phoenix: 320 }, null]);
 }
 
 {

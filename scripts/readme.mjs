@@ -74,18 +74,18 @@ const PICTURES = {
   hero: () => ({
     stage: forest(160, 80),
     actors: [new Actor(13, 48)],
-    seconds: 21.6,
+    seconds: 22.2,
     scale: 10,
     plan: {
       1.6: go(120),
       3.8: go(full),
-      6.2: become('phoenix', 620),
-      10.8: become('dragon', 1200),
-      16.2(actors) {
+      6.2: become('dragon', 620),
+      11.2: become('phoenix', 1200),
+      16.8(actors) {
         actors[0].goal = 0;
         actors[0].fire.release();
       },
-      19.6: go(48),
+      20.2: go(48),
     },
   }),
   // 작업 화면 위
@@ -111,8 +111,8 @@ const PICTURES = {
     scale: 8,
     warmup: 6,
   }),
-  phoenix: () => ({ stage: tile(), actors: [new Actor(41, 612).become('phoenix')], seconds: 4 }),
-  dragon: () => ({ stage: tile(), actors: [new Actor(42, 1200).become('dragon')], seconds: 5 }),
+  dragon: () => ({ stage: tile(), actors: [new Actor(42, 612).become('dragon')], seconds: 5 }),
+  phoenix: () => ({ stage: tile(), actors: [new Actor(41, 1200).become('phoenix')], seconds: 4 }),
   out: () => ({ stage: tile(), actors: [new Actor(43, 0).rest('out', 'zzz')], seconds: 4, warmup: 24 }),
   ash: () => ({ stage: tile(), actors: [new Actor(44, 0).rest('ash', '⌛2h 14m')], seconds: 4, warmup: 24 }),
 };

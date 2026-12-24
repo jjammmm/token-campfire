@@ -1,4 +1,4 @@
-// '토큰 속도 기준' 창: 가장 큰 불, 불사조, 용이 나오는 속도를 숫자로 정한다.
+// '토큰 속도 기준' 창: 가장 큰 불, 용, 불사조가 나오는 속도를 숫자로 정한다.
 // 정한 값은 저장소를 거쳐 화면 위의 모닥불(pet.js)에 바로 전해진다.
 import { Campfire } from './art/fire.js';
 import { Forest } from './art/forest.js';
@@ -7,8 +7,8 @@ import { levelOf, perSec } from './burn.js';
 import { FPS } from './hearth.js';
 import { DEFAULTS, SPEEDS, SPEED_MAX, SPEED_MIN, Settings, nudge, readSpeed } from './settings.js';
 
-const NAMES = { full: '가장 큰 불', phoenix: '불사조', dragon: '용' };
-const BEASTS = ['phoenix', 'dragon'];
+const NAMES = { full: '가장 큰 불', dragon: '용', phoenix: '불사조' };
+const BEASTS = ['dragon', 'phoenix'];
 const TYPING = 700; // 적다가 이만큼 멈추면 그 값으로 정한다 (ms)
 
 const $ = id => document.getElementById(id);
@@ -26,7 +26,7 @@ const fires = Object.fromEntries(
     return [key, Object.assign(fire, { level: levelOf(1, 1) })];
   }),
 );
-let wild = false; // 불사조와 용이 나와 있는지
+let wild = false; // 용과 불사조가 나와 있는지
 
 function burn(frames) {
   const three = Object.values(fires);
@@ -128,8 +128,8 @@ function show() {
     input.parentElement.parentElement.classList.toggle('off', off);
   }
   $('beasts').checked = settings.beasts;
-  const hidden = settings.beasts && settings.dragon <= settings.phoenix;
-  $('note').textContent = hidden ? '용의 기준이 불사조보다 낮아서 불사조는 나오지 않아요.' : '';
+  const hidden = settings.beasts && settings.phoenix <= settings.dragon;
+  $('note').textContent = hidden ? '이 기준이면 불사조가 먼저 나와서 용은 나오지 않아요.' : '';
   dress();
   if (calm.matches) burn(3 * FPS);
 }

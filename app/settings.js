@@ -6,12 +6,12 @@ export const DEFAULTS = {
   low: false, // 말풍선을 모닥불 아래에 둘지
   bar: true, // 메뉴 막대에 숫자를 띄울지
   full: 400, // 가장 큰 불이 되는 속도 (토큰/초)
-  beasts: true, // 불사조와 용으로 변할지
-  phoenix: 500, // 최근 평균이 이 속도를 넘으면 불사조
-  dragon: 1000, // 이 속도를 넘으면 용
+  beasts: true, // 용과 불사조로 변할지
+  dragon: 500, // 최근 평균이 이 속도를 넘으면 용
+  phoenix: 1000, // 이 속도를 넘으면 불사조
 };
 export const DOTS = [2, 3, 4, 6]; // 크기 단계마다 점 하나의 크기 (픽셀)
-export const SPEEDS = ['full', 'phoenix', 'dragon'];
+export const SPEEDS = ['full', 'dragon', 'phoenix'];
 export const SPEED_MIN = 10;
 export const SPEED_MAX = 9999;
 
@@ -42,9 +42,9 @@ export class Settings {
     return DOTS[this.size];
   }
 
-  /** 불사조와 용이 되는 기준. 변하지 않게 했으면 null */
+  /** 용과 불사조가 되는 기준. 변하지 않게 했으면 null */
   get need() {
-    return this.beasts ? { phoenix: this.phoenix, dragon: this.dragon } : null;
+    return this.beasts ? { dragon: this.dragon, phoenix: this.phoenix } : null;
   }
 
   change(key, value) {

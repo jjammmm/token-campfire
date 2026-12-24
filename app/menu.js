@@ -3,8 +3,8 @@ import { short } from './burn.js';
 
 const SCENES = [
   ['가장 큰 불', 'big'],
-  ['불사조', 'phoenix'],
   ['용', 'dragon'],
+  ['불사조', 'phoenix'],
   ['5시간 쉬어서 꺼진 불', 'out'],
   ['한도를 다 써서 남은 재', 'ash'],
 ];

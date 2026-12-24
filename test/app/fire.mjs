@@ -1,4 +1,4 @@
-// 불과 변신: 신호에 따라 타는 불, 말풍선과 메뉴 막대의 숫자, 한 장 계산에 드는 시간, 불사조와 용
+// 불과 변신: 신호에 따라 타는 불, 말풍선과 메뉴 막대의 숫자, 한 장 계산에 드는 시간, 용과 불사조
 import { answer, ask } from '../fake.mjs';
 import { check, until, wait } from '../kit.mjs';
 import { barText, mouse, pick, run, seen, write } from './kit.mjs';
@@ -45,8 +45,8 @@ run(async pet => {
   menu('말풍선 숫자', '항상').click();
 
   // ─────────────────────────── 변신
-  await pet.js('hearth.spirit.flow = hearth.settings.phoenix * 1.2');
-  check('불사조의 기준을 넘으면 불사조', !!(await pet.when(s => s.beast === 'phoenix')));
-  await pet.js('hearth.spirit.flow = hearth.settings.dragon * 1.1');
-  check('용의 기준을 넘으면 용으로 바뀐다', !!(await pet.when(s => s.beast === 'dragon')));
+  await pet.js('hearth.spirit.flow = hearth.settings.dragon * 1.2');
+  check('용의 기준을 넘으면 용', !!(await pet.when(s => s.beast === 'dragon')));
+  await pet.js('hearth.spirit.flow = hearth.settings.phoenix * 1.1');
+  check('불사조의 기준을 넘으면 불사조로 바뀐다', !!(await pet.when(s => s.beast === 'phoenix')));
 });

@@ -63,10 +63,10 @@ fire.level = 0.6;
 burn(fire, 6);
 check('한도 중에 토큰이 나오면 바로 새 장작에 불이 붙는다', [fire.beast, fire.area() > 70], [null, true]);
 
-// ─────────────────────────── 불사조와 용
+// ─────────────────────────── 용과 불사조
 for (const [kind, name] of [
-  ['phoenix', '불사조가'],
   ['dragon', '용이'],
+  ['phoenix', '불사조가'],
 ]) {
   fire.become(kind);
   burn(fire, 6);
@@ -76,23 +76,23 @@ for (const [kind, name] of [
   check(`${name} 나왔다가 불로 돌아온다`, [on, fire.beast], [kind, null]);
 }
 {
-  fire.become('phoenix');
-  burn(fire, 5);
   fire.become('dragon');
+  burn(fire, 5);
+  fire.become('phoenix');
   burn(fire, 0.5);
   const mid = [fire.beast.kind, fire.beast.leaving];
   burn(fire, 2.5);
-  check('불사조가 녹은 다음에 용이 나온다', [mid, fire.beast?.kind], [['phoenix', true], 'dragon']);
+  check('용이 녹은 다음에 불사조가 나온다', [mid, fire.beast?.kind], [['dragon', true], 'phoenix']);
 }
 fire.release();
 burn(fire, 3);
-check('용이 떠나면 불만 남는다', fire.beast, null);
-fire.become('phoenix');
-burn(fire, 3);
+check('불사조가 떠나면 불만 남는다', fire.beast, null);
 fire.become('dragon');
+burn(fire, 3);
+fire.become('phoenix');
 fire.release();
 burn(fire, 3);
-check('바뀌는 도중에 떠나면 용은 나오지 않는다', fire.beast, null);
+check('바뀌는 도중에 떠나면 불사조는 나오지 않는다', fire.beast, null);
 
 // ─────────────────────────── 말풍선의 자리
 {
@@ -159,7 +159,7 @@ check('바뀌는 도중에 떠나면 용은 나오지 않는다', fire.beast, nu
 
 // ─────────────────────────── 신호를 받아 사는 규칙 (Hearth)
 {
-  const need = { phoenix: DEFAULTS.phoenix, dragon: DEFAULTS.dragon };
+  const need = { dragon: DEFAULTS.dragon, phoenix: DEFAULTS.phoenix };
   const make = (more, calm) => new Hearth(new Campfire(canvas(), 3), { ...DEFAULTS, need, ...more }, calm);
   const line = (...parts) => parts.join('\t');
   let now = performance.now();
@@ -202,7 +202,7 @@ check('바뀌는 도중에 떠나면 용은 나오지 않는다', fire.beast, nu
   for (let i = 0; i < 6 * 24; i++) drawn += still.frame((now += 1000 / 24));
   check(
     '움직임을 줄인 컴퓨터에서는 1.5초마다 한 장면씩 넘기고, 장작을 던지거나 변신하지 않는다',
-    [drawn, still.spirit.flow > need.dragon, still.fire.beast, still.fire.sticks.length],
+    [drawn, still.spirit.flow > need.phoenix, still.fire.beast, still.fire.sticks.length],
     [4, true, null, 0],
   );
   const { t, pop } = still.fire;

@@ -17,9 +17,9 @@ run(async pet => {
   const win = await open();
   const js = code => inside(win, code);
   const chosen = () =>
-    pet.js(`(({ full, phoenix, dragon, beasts }) => [full, phoenix, dragon, beasts])(hearth.settings)`);
+    pet.js(`(({ full, dragon, phoenix, beasts }) => [full, dragon, phoenix, beasts])(hearth.settings)`);
   const becomes = want => until(async () => JSON.stringify(await chosen()) === JSON.stringify(want));
-  const values = () => js(`['full', 'phoenix', 'dragon'].map(id => document.getElementById(id).value)`);
+  const values = () => js(`['full', 'dragon', 'phoenix'].map(id => document.getElementById(id).value)`);
   const note = () => js(`document.getElementById('note').textContent`);
   const type = async (id, text) => {
     await js(`document.getElementById('${id}').focus()`);
@@ -28,7 +28,7 @@ run(async pet => {
   const press = keyCode => {
     for (const kind of ['keyDown', 'char', 'keyUp']) win.webContents.sendInputEvent({ type: kind, keyCode });
   };
-  const { full, phoenix, dragon } = DEFAULTS;
+  const { full, dragon, phoenix } = DEFAULTS;
 
   {
     const [inner, bottom] = await js(
@@ -39,47 +39,47 @@ run(async pet => {
   check(
     '지금 값이 보인다',
     await values(),
-    [full, phoenix, dragon].map(n => n.toLocaleString('ko-KR')),
+    [full, dragon, phoenix].map(n => n.toLocaleString('ko-KR')),
   );
 
   await type('full', '150');
-  check('숫자를 적으면 화면 위의 모닥불이 따른다', await becomes([150, phoenix, dragon, true]));
-  await type('dragon', '1.2k');
+  check('숫자를 적으면 화면 위의 모닥불이 따른다', await becomes([150, dragon, phoenix, true]));
+  await type('phoenix', '1.2k');
   press('Return');
-  check('1.2k처럼 적어도 된다', await becomes([150, phoenix, 1200, true]));
-  await type('phoenix', '5');
+  check('1.2k처럼 적어도 된다', await becomes([150, dragon, 1200, true]));
+  await type('dragon', '5');
   press('Return');
   check(
     '너무 작은 값은 가장 작은 값으로 맞추고 알려 준다',
     [await becomes([150, 10, 1200, true]), await note()],
     [true, '10에서 9,999 사이로 정할 수 있어요.'],
   );
-  await type('phoenix', '불사조');
+  await type('dragon', '용');
   await js('document.activeElement.blur()');
   check('숫자가 아니면 원래 값으로 돌아온다', (await values())[1], '10');
-  await js(`document.querySelector('[aria-label="불사조 속도 높이기"]').click()`);
+  await js(`document.querySelector('[aria-label="용 속도 높이기"]').click()`);
   check('단추로 올린다', await becomes([150, 20, 1200, true]));
-  await type('phoenix', '3000');
+  await type('dragon', '3000');
   press('Return');
   await becomes([150, 3000, 1200, true]);
   check(
-    '용이 먼저 나오게 되면 알려 준다',
+    '용이 나오지 않게 되면 알려 준다',
     await note(),
-    '용의 기준이 불사조보다 낮아서 불사조는 나오지 않아요.',
+    '이 기준이면 불사조가 먼저 나와서 용은 나오지 않아요.',
   );
   await js(`document.getElementById('beasts').click()`);
   check(
     '변하지 않게 할 수 있다',
-    [await becomes([150, 3000, 1200, false]), await js(`document.getElementById('dragon').disabled`)],
+    [await becomes([150, 3000, 1200, false]), await js(`document.getElementById('phoenix').disabled`)],
     [true, true],
   );
   await js(`document.getElementById('reset').click()`);
-  check('기본값으로 되돌린다', await becomes([full, phoenix, dragon, true]));
+  check('기본값으로 되돌린다', await becomes([full, dragon, phoenix, true]));
 
   await type('full', '260');
   press('Escape');
   check('Esc로 닫는다', await until(() => win.isDestroyed()));
-  check('적던 값은 닫을 때 정해진다', await becomes([260, phoenix, dragon, true]));
+  check('적던 값은 닫을 때 정해진다', await becomes([260, dragon, phoenix, true]));
   check('창을 닫아도 모닥불은 계속 탄다', pet.win.isVisible());
   const again = await open();
   check('다시 열면 그 값이 남아 있다', await inside(again, `document.getElementById('full').value`), '260');

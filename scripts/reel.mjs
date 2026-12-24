@@ -1,6 +1,6 @@
 // 불을 움직이는 그림(GIF)으로 뽑는다. ffmpeg가 있어야 한다
 //   npm run reel            속도별 불을 나란히 → dist/불-속도별.gif
-//   npm run reel -- 장면    불사조, 불사조에서 용으로, 꺼진 불, 재 → dist/불-장면.gif
+//   npm run reel -- 장면    용, 용에서 불사조로, 꺼진 불, 재 → dist/불-장면.gif
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
@@ -18,10 +18,10 @@ function make(seed, level, say) {
 
 // 불 하나와, 몇 초에 무엇을 할지
 const SCENES = () => [
-  { fire: make(41, 1.05, '612/s'), plan: { 1: f => f.become('phoenix'), 9.4: f => f.release() } },
+  { fire: make(41, 1.05, '612/s'), plan: { 1: f => f.become('dragon'), 9.4: f => f.release() } },
   {
     fire: make(42, 1.05, '1.4k/s'),
-    plan: { 1: f => f.become('phoenix'), 5: f => f.become('dragon'), 12: f => f.release() },
+    plan: { 1: f => f.become('dragon'), 6: f => f.become('phoenix'), 12: f => f.release() },
   },
   {
     fire: make(43, 0, '0/s'),

@@ -1,7 +1,7 @@
 {
   "name": "token-campfire",
   "productName": "토큰멍",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "AI가 토큰을 쓰는 속도만큼 타오르는 픽셀 아트 모닥불",
   "private": true,
   "type": "module",

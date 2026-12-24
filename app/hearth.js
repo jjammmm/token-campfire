@@ -7,7 +7,7 @@ const REST_FRAMES = [1, 2, 6]; // 숯불일 때는 초당 12장, 꺼졌을 때�
 const STILL = 1.5; // 움직임을 줄인 컴퓨터에서 한 장면을 보여 주는 시간 (초)
 const SCENE = 13; // 장면 미리 보기의 길이 (초)
 const HOVER = 900; // 마우스가 멈춘 뒤에도 말풍선을 남겨 두는 시간 (ms)
-const isBeast = kind => kind === 'phoenix' || kind === 'dragon';
+const isBeast = kind => kind === 'dragon' || kind === 'phoenix';
 
 export class Hearth {
   /** calm()은 운영체제에서 '동작 줄이기'를 켰는지 */
@@ -69,7 +69,7 @@ export class Hearth {
     this.nearUntil = performance.now() + HOVER;
   }
 
-  /** 장면 미리 보기: big(가장 큰 불), phoenix, dragon, out(꺼진 불), ash(재) */
+  /** 장면 미리 보기: big(가장 큰 불), dragon, phoenix, out(꺼진 불), ash(재) */
   show(kind) {
     if (isBeast(kind)) {
       this.fire.turn('fire');

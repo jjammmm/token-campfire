@@ -13,7 +13,7 @@ const stage = $('stage');
 const scene = $('scene');
 const slider = $('speed');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const settings = { ...DEFAULTS, need: { phoenix: DEFAULTS.phoenix, dragon: DEFAULTS.dragon } };
+const settings = { ...DEFAULTS, need: { dragon: DEFAULTS.dragon, phoenix: DEFAULTS.phoenix } };
 const fire = new Campfire($('fire'));
 const hearth = new Hearth(fire, settings, () => calm.matches);
 const story = new Story(line => hearth.hear(line));
@@ -62,8 +62,8 @@ const NOTES = {
   play: '예시 작업을 재생하고 있어요. 응답이 끝날 때마다 실제 토큰 수만큼 장작이 들어가요.',
   slide: '막대를 움직여 토큰 속도에 따른 불 크기를 보세요.',
   big: `초당 ${settings.full}토큰이면 불이 가장 커져요.`,
-  phoenix: `${over(settings.phoenix)} 불이 불사조로 변해요.`,
-  dragon: `${over(settings.dragon)} 불이 용으로 변해요. 불사조가 먼저 나와 있으면 용으로 바뀌어요.`,
+  dragon: `${over(settings.dragon)} 불이 용으로 변해요.`,
+  phoenix: `${over(settings.phoenix)} 불이 불사조로 변해요. 용이 먼저 나와 있으면 불사조로 바뀌어요.`,
   out: '5시간 동안 작업이 없으면 불이 꺼져요. 다시 일하면 살아나요.',
   ash: '한도를 다 쓰면 재만 남아요. 한도가 풀리면 재에서 불사조가 날아오르고 새 장작이 쌓여요.',
 };
@@ -102,7 +102,7 @@ for (const button of views) {
   });
 }
 
-const NAMES = { phoenix: '불사조', dragon: '용', out: '꺼진 불', ash: '재' };
+const NAMES = { dragon: '용', phoenix: '불사조', out: '꺼진 불', ash: '재' };
 const SIZES = [
   [0.05, '숯불'],
   [0.3, '잔불'],

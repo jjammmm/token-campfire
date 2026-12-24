@@ -147,11 +147,12 @@ export function rateOf(L, full) {
 
 const FLOW = 20; // 몇 초의 평균으로 볼지
 const STAY = [9, 26]; // 적어도, 길어도 머무는 시간
+const SHOW = 5; // 불사조로 바뀌기 전에 용을 보여 주는 시간. 용은 다 오르는 데 3초가 걸린다
 const REST_BEAST = 75; // 떠난 뒤 쉬는 시간
 
 /**
- * 최근 20초 평균이 기준을 넘으면 불사조나 용이 된다.
- * 평균은 대개 불사조의 기준을 먼저 지나니, 불사조로 있다가도 용으로 바뀐다.
+ * 최근 20초 평균이 기준을 넘으면 용이나 불사조가 된다.
+ * 평균은 대개 용의 기준을 먼저 지나니, 용으로 있다가도 불사조로 바뀐다.
  */
 export class Spirit {
   constructor() {
@@ -160,23 +161,23 @@ export class Spirit {
     this.age = 0;
     this.rest = 0;
     this.was = null; // 마지막에 다녀간 것
-    this.up = false; // 불사조가 용으로 바뀔 차례인지
+    this.up = false; // 용이 불사조로 바뀔 차례인지
   }
 
-  /** 변할 때 'phoenix'나 'dragon', 떠날 때 'leave', 그대로면 null. need는 { phoenix, dragon } 기준이고 null이면 변하지 않는다 */
+  /** 변할 때 'dragon'이나 'phoenix', 떠날 때 'leave', 그대로면 null. need는 { dragon, phoenix } 기준이고 null이면 변하지 않는다 */
   tick(dt, rate, need) {
     this.flow += (rate - this.flow) * (1 - Math.exp(-dt / FLOW));
     this.rest -= dt;
     const reach = kind => need !== null && this.flow >= need[kind];
-    if (this.on) return this.stay(dt, need, reach('dragon'));
-    if (reach('dragon') && (this.rest <= 0 || this.was === 'phoenix')) return this.start('dragon'); // 불사조가 다녀간 뒤에 쉬는 동안에도 용은 나온다
-    return reach('phoenix') && this.rest <= 0 ? this.start('phoenix') : null;
+    if (this.on) return this.stay(dt, need, reach('phoenix'));
+    if (reach('phoenix') && (this.rest <= 0 || this.was === 'dragon')) return this.start('phoenix'); // 용이 다녀간 뒤에 쉬는 동안에도 불사조는 나온다
+    return reach('dragon') && this.rest <= 0 ? this.start('dragon') : null;
   }
 
   stay(dt, need, high) {
     this.age += dt;
-    if (this.on === 'phoenix' && high) this.up = true;
-    if (this.up && need && this.age > 4) return this.start('dragon'); // 불사조가 날개를 다 펼친 다음에 바뀐다
+    if (this.on === 'dragon' && high) this.up = true;
+    if (this.up && need && this.age > SHOW) return this.start('phoenix');
     const busy = need && this.flow > need[this.on] * 0.6;
     if (need && this.age < STAY[1] && (this.age < STAY[0] || busy)) return null;
     this.was = this.on;
