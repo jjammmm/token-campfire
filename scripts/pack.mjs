@@ -1,5 +1,6 @@
 // 더블클릭으로 여는 앱을 dist/에 만든다. 맥에서 돌리면 맥용, 윈도우에서 돌리면 윈도우용이 나온다
 //   npm run pack            만들고, 잠깐 켜서 제대로 뜨는지 본다
+//   npm run pack -- 묶기    다른 사람에게 건넬 파일 하나로 묶는다 (맥. 윈도우용은 깃허브가 묶어 준다)
 //   npm run pack -- 설치    응용 프로그램 폴더로 옮기고 새 앱으로 다시 켠다 (맥)
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -10,7 +11,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { at } from './kit.mjs';
 import { about } from './pack/code.mjs';
 
-const { out, exe, build, install } = await import(
+const { out, exe, build, wrap, install } = await import(
   process.platform === 'win32' ? './pack/windows.mjs' : './pack/mac.mjs'
 );
 
@@ -52,4 +53,8 @@ fs.mkdirSync(at('dist'), { recursive: true });
 build();
 console.log(`dist/${path.basename(out)} ${about.version}, ${Math.round(bytes(out) / 2 ** 20)}MB`);
 await tryOut();
+if (process.argv[2] === '묶기') {
+  const file = wrap();
+  console.log(`dist/${path.basename(file)} ${Math.round(bytes(file) / 2 ** 20)}MB로 묶었습니다`);
+}
 if (process.argv[2] === '설치') console.log(`${await install()}에 넣고 켰습니다`);

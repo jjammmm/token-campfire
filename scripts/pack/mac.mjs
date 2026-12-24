@@ -101,6 +101,17 @@ function sign() {
   run('codesign', '--verify', '--deep', '--strict', out);
 }
 
+/** 건넬 파일(dmg) 하나로 묶는다. 열면 앱과 응용 프로그램 폴더가 나란히 있어서 끌어 놓기만 하면 된다 */
+export function wrap() {
+  const file = at('dist', `${productName} ${version} 맥용.dmg`);
+  const box = fs.mkdtempSync(at('dist', '.box-'));
+  fs.renameSync(out, path.join(box, path.basename(out))); // 같은 앱이 두 곳에 남지 않게 옮겨 담는다
+  fs.symlinkSync('/Applications', path.join(box, '응용 프로그램'));
+  run('hdiutil', 'create', '-ov', '-volname', productName, '-srcfolder', box, '-format', 'ULMO', file);
+  fs.rmSync(box, { recursive: true });
+  return file;
+}
+
 /** 응용 프로그램 폴더의 앱을 새것으로 바꾸고 다시 켠다. 넣은 자리를 돌려준다 */
 export async function install() {
   const to = `/Applications/${productName}.app`;
