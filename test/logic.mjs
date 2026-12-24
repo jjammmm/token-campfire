@@ -1,9 +1,10 @@
-// 숫자 표기, 태우는 속도, 변신 기준, 꺼짐과 재, 설정, 메뉴를 시험한다. 그림은 그리지 않는다
+// 숫자 표기, 태우는 속도, 변신 기준, 꺼짐과 재, 설정, 네 말, 메뉴를 시험한다. 그림은 그리지 않는다
 import { widthOf } from '../app/art/bubble.js';
 import { GW } from '../app/art/kit.js';
 import { Burner, Keeper, Spirit, left, levelOf, perSec, rateOf, short } from '../app/burn.js';
 import { menuOf, pack, press } from '../app/menu.js';
 import { DEFAULTS, DOTS, SPEED_MAX, SPEED_MIN, Settings, nudge, readSpeed } from '../app/settings.js';
+import { LANGUAGES, WORDS, languageOf, speaker } from '../app/words.js';
 import { check, result } from './kit.mjs';
 
 const HOUR = 3600e3;
@@ -168,8 +169,13 @@ const store = (saved = {}) => {
   check('속도는 정해진 범위 안으로 맞춘다', [other.full, other.dragon], [SPEED_MIN, SPEED_MAX]);
   all.set('fire.full', '{깨진 값');
   all.set('fire.size', DOTS.length);
+  all.set('fire.language', '"fr"');
   const broken = new Settings(shared);
-  check('이상한 값은 처음 값으로 돌린다', [broken.full, broken.size], [DEFAULTS.full, DEFAULTS.size]);
+  check(
+    '이상한 값은 처음 값으로 돌린다',
+    [broken.full, broken.size, broken.language],
+    [DEFAULTS.full, DEFAULTS.size, DEFAULTS.language],
+  );
   const need = [mine.need];
   mine.change('beasts', false);
   need.push(mine.need);
@@ -194,11 +200,48 @@ const store = (saved = {}) => {
   );
 }
 
+// ─────────────────────────── 네 말
+{
+  const codes = Object.keys(LANGUAGES);
+  const slots = text => text.split('{}').length;
+  const uneven = Object.entries(WORDS).filter(
+    ([, texts]) =>
+      texts.length !== codes.length || !texts.every(Boolean) || new Set(texts.map(slots)).size > 1,
+  );
+  check('낱말마다 네 말이 있고, 숫자가 들어갈 자리의 수가 같다', uneven, []);
+  // 그 말에 나올 수 없는 글자. 다른 말과 자리가 바뀌거나 옮기지 않은 것을 찾는다
+  const FOREIGN = {
+    ko: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u,
+    en: /[^ -~]/,
+    ja: /\p{Script=Hangul}/u,
+    'zh-CN': /[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u,
+  };
+  const mixed = Object.values(WORDS).flatMap(texts =>
+    texts.filter((text, i) => FOREIGN[codes[i]].test(text)),
+  );
+  check('저마다 제 글자로 적혀 있다', mixed, []);
+  check('{} 자리에 값이 차례로 들어간다', speaker('ko')('range', 10, 20), '10에서 20 사이로 정할 수 있어요.');
+
+  const spoken = tags => languageOf('auto', tags);
+  check(
+    '컴퓨터의 언어를 따른다',
+    [['ko-KR'], ['en-GB'], ['ja-JP'], ['zh-Hans-CN'], ['zh-CN'], ['zh']].map(spoken),
+    ['ko', 'en', 'ja', 'zh-CN', 'zh-CN', 'zh-CN'],
+  );
+  check(
+    '할 줄 모르는 말이면 그다음으로 고른 말, 그것도 없으면 영어',
+    [['fr-FR', 'ko-KR'], ['fr-FR'], ['zh-Hant-TW'], ['zh-TW'], ['kok-IN'], []].map(spoken),
+    ['ko', 'en', 'en', 'en', 'en', 'en'],
+  );
+  check('메뉴에서 고른 말이 먼저다', languageOf('ja', ['ko-KR']), 'ja');
+}
+
 // ─────────────────────────── 메뉴
 {
   const done = [];
   const act = { change: (key, value) => done.push([key, value]), scene: kind => done.push(kind) };
-  const state = { settings: new Settings(store()), today: 14234, shown: true, login: null };
+  const settings = new Settings(store());
+  const state = { say: speaker('ko'), settings, today: 14234, shown: true, login: null };
   const items = pack(menuOf(state, act));
   const find = (list, label) => list.find(item => item.label === label);
   check('오늘 쓴 토큰을 보여 준다', items[0].label, '오늘 14.2k 토큰');
@@ -212,8 +255,9 @@ const store = (saved = {}) => {
   );
   press(find(size, '크게').id);
   press(find(find(items, '장면 미리 보기').submenu, '용').id);
+  press(find(find(items, '언어 (Language)').submenu, '日本語').id);
   press('없는 이름');
-  check('누르면 그 일을 한다', done, [['size', 2], 'dragon']);
+  check('누르면 그 일을 한다', done, [['size', 2], 'dragon', ['language', 'ja']]);
   check(
     '자동으로 켜기는 고를 수 있을 때만 나온다',
     [null, true].map(login => !!find(menuOf({ ...state, login }, act), '로그인할 때 자동으로 켜기')),
@@ -224,6 +268,12 @@ const store = (saved = {}) => {
     [false, true].map(barText => !!find(menuOf({ ...state, barText }, act), '메뉴 막대 숫자')),
     [false, true],
   );
+  const idsOf = list => list.flatMap(({ id, submenu }) => (submenu ? idsOf(submenu) : (id ?? [])));
+  const twice = Object.keys(LANGUAGES).flatMap(code => {
+    const ids = idsOf(pack(menuOf({ ...state, say: speaker(code), login: false, barText: true }, act)));
+    return ids.filter((id, i) => ids.indexOf(id) !== i);
+  });
+  check('어느 말에서나 이름이 겹치는 항목이 없다', twice, []); // 이름으로 누른 것을 알아보니, 겹치면 엉뚱한 일을 한다
 }
 
 process.exit(result.bad ? 1 : 0);

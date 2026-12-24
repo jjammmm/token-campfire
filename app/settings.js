@@ -1,4 +1,5 @@
 // 사용자가 고르는 것과 처음 값. 저장소(localStorage)에 적어 두고, 화면 위의 모닥불과 '토큰 속도 기준' 창이 함께 쓴다.
+import { LANGUAGES } from './words.js';
 
 export const DEFAULTS = {
   size: 1, // 크기. DOTS의 몇 번째 단계인지 (0부터)
@@ -9,6 +10,7 @@ export const DEFAULTS = {
   beasts: true, // 용과 불사조로 변할지
   dragon: 500, // 최근 평균이 이 속도를 넘으면 용
   phoenix: 1000, // 이 속도를 넘으면 불사조
+  language: 'auto', // 화면에 보일 말 (LANGUAGES). auto면 컴퓨터의 언어를 따른다
 };
 export const DOTS = [2, 3, 4, 6]; // 크기 단계마다 점 하나의 크기 (픽셀)
 export const SPEEDS = ['full', 'dragon', 'phoenix'];
@@ -79,6 +81,7 @@ function tidy(key, value) {
   const normal = DEFAULTS[key];
   if (value === null) return normal;
   if (typeof normal === 'boolean') return Boolean(value);
+  if (key === 'language') return Object.hasOwn(LANGUAGES, value) ? value : normal;
   if (!Number.isFinite(value)) return normal;
   if (key === 'size') return DOTS[value] ? value : normal;
   return Math.min(SPEED_MAX, Math.max(SPEED_MIN, Math.round(value)));

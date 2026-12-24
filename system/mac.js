@@ -10,22 +10,19 @@ export const petWindow = {
 /** '토큰 속도 기준' 창에 더하는 것 */
 export const speedsWindow = { titleBarStyle: 'hiddenInset' };
 
-/** 앱이 준비되면 할 일. closeWindow는 '토큰 속도 기준' 창 닫기 */
-export function start(closeWindow) {
-  app.dock.hide();
-  // '토큰 속도 기준' 창을 쓸 때 화면 맨 위에 나오는 메뉴. 글자를 고치는 단축키가 여기서 나온다
-  const edit = [
-    ['undo', '실행 취소'],
-    ['redo', '다시 실행'],
-    ['cut', '오려두기'],
-    ['copy', '복사하기'],
-    ['paste', '붙여넣기'],
-    ['selectAll', '전체 선택'],
-  ];
-  const close = { label: '창 닫기', accelerator: 'Cmd+W', click: closeWindow };
+/** 앱이 준비되면 할 일 */
+export const start = () => app.dock.hide();
+
+/**
+ * 화면에 보일 말이 정해지거나 바뀌면 할 일: '토큰 속도 기준' 창을 쓸 때 화면 맨 위에 나오는 메뉴를 그 말로 단다.
+ * 글자를 고치는 단축키가 여기서 나온다. closeWindow는 그 창 닫기
+ */
+export function speak(say, closeWindow) {
+  const close = { label: say('close'), accelerator: 'Cmd+W', click: closeWindow };
+  const edit = ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'];
   const menu = Menu.buildFromTemplate([
     { label: app.name, submenu: [close] },
-    { label: '편집', submenu: edit.map(([role, label]) => ({ role, label })) },
+    { label: say('edit'), submenu: edit.map(role => ({ role, label: say(role) })) },
   ]);
   Menu.setApplicationMenu(menu);
 }

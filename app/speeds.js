@@ -6,14 +6,26 @@ import { paste } from './art/kit.js';
 import { levelOf, perSec } from './burn.js';
 import { FPS } from './hearth.js';
 import { DEFAULTS, SPEEDS, SPEED_MAX, SPEED_MIN, Settings, nudge, readSpeed } from './settings.js';
+import { languageOf, speaker } from './words.js';
 
-const NAMES = { full: '가장 큰 불', dragon: '용', phoenix: '불사조' };
+const NAMES = { full: 'big', dragon: 'dragon', phoenix: 'phoenix' }; // 낱말의 이름
 const BEASTS = ['dragon', 'phoenix'];
 const TYPING = 700; // 적다가 이만큼 멈추면 그 값으로 정한다 (ms)
 
 const $ = id => document.getElementById(id);
 const comma = n => n.toLocaleString('ko-KR');
 const settings = new Settings(localStorage);
+
+// ─────────────────────────── 글: 고른 말로 채운다
+
+const language = languageOf(settings.language, navigator.languages);
+const say = speaker(language);
+document.documentElement.lang = language;
+$('scene').setAttribute('aria-label', say('stage'));
+for (const place of document.querySelectorAll('[data-say]')) place.textContent = say(place.dataset.say);
+window.addEventListener('storage', e => {
+  if (settings.follow(e.key) === 'language') location.reload(); // 메뉴에서 말을 바꾸면 처음부터 다시 적는다
+});
 
 // ─────────────────────────── 밤 숲의 모닥불 셋: 숫자 칸 바로 위에서 그 숫자에 나오는 모습을 보여 준다
 
@@ -52,19 +64,20 @@ function dress() {
 
 // ─────────────────────────── 숫자 칸
 
-$('speeds').innerHTML = SPEEDS.map(
-  key => `
+$('speeds').innerHTML = SPEEDS.map(key => {
+  const name = say(NAMES[key]);
+  return `
     <div>
-      <label for="${key}">${NAMES[key]}</label>
+      <label for="${key}">${name}</label>
       <div class="field">
-        <button type="button" data-way="-1" aria-label="${NAMES[key]} 속도 낮추기">−</button>
+        <button type="button" data-way="-1" aria-label="${say('slower', name)}">−</button>
         <input id="${key}" role="spinbutton" inputmode="numeric" autocomplete="off"
           aria-valuemin="${SPEED_MIN}" aria-valuemax="${SPEED_MAX}" />
-        <button type="button" data-way="1" aria-label="${NAMES[key]} 속도 높이기">+</button>
+        <button type="button" data-way="1" aria-label="${say('faster', name)}">+</button>
       </div>
-      <small>기본값 ${comma(DEFAULTS[key])}토큰/초</small>
-    </div>`,
-).join('');
+      <small>${say('usual', comma(DEFAULTS[key]))}</small>
+    </div>`;
+}).join('');
 
 let typing = 0;
 
@@ -80,7 +93,7 @@ function read(key) {
   if (speed !== null && speed !== settings[key]) change(key, speed);
   $(key).value = comma(settings[key]);
   if (speed !== null && speed !== settings[key]) {
-    $('note').textContent = `${SPEED_MIN}에서 ${comma(SPEED_MAX)} 사이로 정할 수 있어요.`;
+    $('note').textContent = say('range', SPEED_MIN, comma(SPEED_MAX));
   }
 }
 
@@ -123,13 +136,13 @@ function show() {
     const same = input === document.activeElement && readSpeed(input.value) === settings[key];
     if (!same) input.value = comma(settings[key]);
     input.setAttribute('aria-valuenow', settings[key]);
-    input.setAttribute('aria-valuetext', `초당 ${comma(settings[key])}토큰`);
+    input.setAttribute('aria-valuetext', say('rate', comma(settings[key])));
     for (const control of input.parentElement.children) control.disabled = off;
     input.parentElement.parentElement.classList.toggle('off', off);
   }
   $('beasts').checked = settings.beasts;
   const hidden = settings.beasts && settings.phoenix <= settings.dragon;
-  $('note').textContent = hidden ? '이 기준이면 불사조가 먼저 나와서 용은 나오지 않아요.' : '';
+  $('note').textContent = hidden ? say('hidden') : '';
   dress();
   if (calm.matches) burn(3 * FPS);
 }

@@ -135,6 +135,17 @@ export const barText = () => (windows ? (/^(.*)\n/.exec(seen.tip)?.[1] ?? '') : 
 export const pick = (menu, ...names) =>
   names.reduce((at, name) => (at?.submenu ?? at)?.items.find(item => item.label.startsWith(name)), menu);
 
+/** 메뉴에서 '토큰 속도 기준' 창을 연다. name은 메뉴에 보이는 이름 */
+export async function openSpeeds(name = '토큰 속도 기준') {
+  pick(seen.menu, name).click();
+  const win = await until(() => windowOf('speeds.html'));
+  await until(() => win.isVisible());
+  // 시험하는 동안에는 창이 앞으로 나서지 않으니, 앞에 있는 것처럼 여기게 한다
+  win.webContents.debugger.attach();
+  await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
+  return win;
+}
+
 /** '로그인할 때 자동으로 켜기'를 누르고, 로그인 항목이 status로, 체크 표시가 on으로 바뀌었는지 본다 */
 export async function toggleLogin(status, on) {
   const auto = () => pick(seen.menu, '로그인할 때');
@@ -171,7 +182,7 @@ export async function run(test, { claude = true } = {}) {
     console.log('실패 시험이 멈춤 →', e.stack);
   }
   app.on('will-quit', () => fs.writeFileSync(path.join(home, 'quit'), ''));
-  pick(seen.menu, '종료').click();
+  seen.menu.items.at(-1).click(); // 종료. 말을 바꿔 두어도 늘 맨 아래에 있다
   await wait(5000);
   app.exit(1);
 }

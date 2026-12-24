@@ -7,11 +7,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { FLOOR, GH, GW } from '../app/art/kit.js';
 import { DEFAULTS, DOTS } from '../app/settings.js';
+import { LANGUAGES, speaker } from '../app/words.js';
 import { at } from '../scripts/kit.mjs';
 import { about } from '../scripts/pack/code.mjs';
 import { add, answer, ask } from './fake.mjs';
 import { KEY, click, drag, hand, letGo, openPaper, windowsOf } from './hand.mjs';
-import { LIVELY, check, result, until, users, wait } from './kit.mjs';
+import { FLAGS, check, result, until, users, wait } from './kit.mjs';
 
 const NAME = about.productName;
 const PAPER = '다른 앱';
@@ -34,7 +35,7 @@ class App {
 
   /** 앱을 연다. 이미 켜져 있으면 켜진 앱을 부르고 스스로 꺼진다 */
   open() {
-    return spawn(exe, [LIVELY, `--force-device-scale-factor=${this.scale}`], {
+    return spawn(exe, [...FLAGS, `--force-device-scale-factor=${this.scale}`], {
       env: { ...process.env, FIRE_HOME: this.home },
       stdio: 'ignore',
     });
@@ -66,9 +67,9 @@ class App {
     return place.split('|').map(Number);
   }
 
-  /** 열려 있는 메뉴에서 고른다. 작업 표시줄에서 뜬 메뉴에는 방향키가 가지 않아서 늘 마우스로 누른다 */
+  /** 열려 있는 메뉴에서 label로 시작하는 항목을 고른다. 작업 표시줄에서 뜬 메뉴에는 방향키가 가지 않아서 늘 마우스로 누른다 */
   async choose(label) {
-    await click('left', await this.button(label));
+    await click('left', await this.button(`^${label.replace(/[()]/g, '\\$&')}`));
   }
 
   /** 모닥불이 있는 자리를 지켜본다. 초당 [찍은 수, 달라진 수] */
@@ -134,14 +135,19 @@ async function touch(app) {
     pet.height,
   ]);
 
+  await speeds(app, '토큰 속도 기준', `${scale * 100}% 토큰 속도 기준`);
+}
+
+/** '토큰 속도 기준' 창을 열어 찍고 닫는다. title은 메뉴와 창에 보이는 이름 */
+async function speeds(app, title, picture) {
   await click('right', await app.coal());
-  await app.choose('토큰 속도 기준');
-  const speeds = await until(() => app.find('토큰 속도 기준'));
+  await app.choose(title);
+  const win = await until(() => app.find(title));
   await wait(2500);
-  await shoot(`${scale * 100}% 토큰 속도 기준`);
-  check('토큰 속도 기준 창이 화면 안에 열린다', speeds && speeds.left >= 0 && speeds.top >= 0);
-  await click('left', [speeds.left + speeds.width - 22 * scale, speeds.top + 18 * scale]);
-  check('오른쪽 위의 단추로 닫힌다', await until(async () => !(await app.find('토큰 속도 기준'))));
+  await shoot(picture);
+  check(`'${title}' 창이 화면 안에 열린다`, win && win.left >= 0 && win.top >= 0);
+  await click('left', [win.left + win.width - 22 * app.scale, win.top + 18 * app.scale]);
+  check('오른쪽 위의 단추로 닫힌다', await until(async () => !(await app.find(title))));
 }
 
 /** 작업 표시줄의 작은 모닥불로 숨기고, 앱을 다시 열어 불러낸다 */
@@ -209,8 +215,28 @@ async function freeze(app) {
   await wait(500);
 }
 
+/** 다른 세 말로 바꿔 가며 메뉴와 창을 찍는다. 알맞은 글꼴로 나오는지는 사진으로 본다 */
+async function words(app) {
+  let say = speaker('ko');
+  const speak = async code => {
+    await click('right', await app.coal());
+    await app.choose(say('language'));
+    await app.choose(LANGUAGES[code]);
+    say = speaker(code);
+  };
+  for (const code of Object.keys(LANGUAGES).filter(other => other !== 'ko')) {
+    await speak(code);
+    await click('right', await app.coal());
+    await shoot(`${code} 메뉴`);
+    await hand('keys', '{ESC}');
+    await wait(500);
+    await speeds(app, say('speeds'), `${code} 토큰 속도 기준`);
+  }
+  await speak('ko');
+}
+
 const PASSES = [
-  { scale: 1, steps: [touch, bar, login, everywhere, freeze] },
+  { scale: 1, steps: [touch, bar, login, everywhere, freeze, words] },
   { scale: 1.25, steps: [touch] },
   { scale: 1.5, steps: [touch] },
 ];

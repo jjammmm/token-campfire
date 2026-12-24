@@ -15,11 +15,7 @@ body {
   overflow: hidden;
   background: var(--panel);
   color: var(--ink);
-  font:
-    13px/1.5 'Apple SD Gothic Neo',
-    'Malgun Gothic',
-    sans-serif;
-  word-break: keep-all;
+  font: 13px/1.5 var(--font);
   user-select: none;
   cursor: default;
 }
@@ -81,9 +77,9 @@ main {
   background: var(--field);
   color: var(--gold);
   font:
-    600 17px/32px ui-monospace,
-    'SF Mono',
-    monospace;
+    600 17px/32px Menlo,
+    Consolas,
+    monospace; /* 이름을 적지 않으면 일본어와 중국어에서 다른 글꼴이 나온다 */
   text-align: center;
   user-select: text;
 }

@@ -15,6 +15,19 @@ run(async pet => {
   );
   const shortcuts = pick(Menu.getApplicationMenu(), '편집').submenu.items.map(item => item.role);
   check('글자를 고치는 단축키가 있다', shortcuts, ['undo', 'redo', 'cut', 'copy', 'paste', 'selectall']);
+  menu('언어', 'English').click();
+  const edit = await until(() => pick(Menu.getApplicationMenu(), 'Edit'));
+  check('말을 바꾸면 그 메뉴도 바뀐다', edit && edit.submenu.items.map(item => item.label), [
+    'Undo',
+    'Redo',
+    'Cut',
+    'Copy',
+    'Paste',
+    'Select All',
+  ]);
+  await until(() => menu('Language'));
+  menu('Language', '한국어').click();
+  await until(() => menu('언어'));
 
   await pet.when(s => s.mood === 'out'); // 감시기가 켜진 다음에 적어야 지금 일어난 일로 본다
   write(ask('안녕'), answer('a', 9000, 'tool_use'));

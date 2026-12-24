@@ -3,12 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { menuOf } from '../app/menu.js';
 import { DEFAULTS, SPEEDS } from '../app/settings.js';
+import { LANGUAGES, speaker } from '../app/words.js';
 import about from '../package.json' with { type: 'json' };
 import { check, result } from './kit.mjs';
 
 const root = path.join(import.meta.dirname, '..');
 const names = fs.readdirSync(root).filter(name => /^README.*\.md$/.test(name));
 const texts = names.map(name => fs.readFileSync(path.join(root, name), 'utf8'));
+const codes = names.map(name => /^README\.(.+)\.md$/.exec(name)?.[1] ?? 'ko'); // 어느 말로 적은 글인지
 
 const find = (text, pattern) => [...text.matchAll(pattern)].map(([whole, part]) => part ?? whole);
 const kinds = list => [...new Set(list)].sort();
@@ -32,19 +34,21 @@ const slug = title =>
     .replace(/[^\p{L}\p{M}\p{N} _-]/gu, '')
     .replaceAll(' ', '-');
 
-/** 앱에서 온 것들: 메뉴에 나오는 이름, 굵게 적은 처음 값, 필요한 Node.js. 앱의 메뉴는 우리말뿐이라 다른 말로 된 글에도 그대로 적는다 */
-const items = menuOf(
-  { settings: DEFAULTS, today: 0, shown: true, login: false, barText: true, version: '' },
-  {},
-)
-  .flatMap(item => [item, ...(item.submenu ?? [])])
-  .filter(({ label, enabled }) => label && enabled !== false);
-const APP = [
-  ...items.map(({ label }) => label.replace(/…$| \(.*\)$/, '')),
-  ...items.filter(({ type, checked }) => type === 'radio' && checked).map(({ label }) => `**${label}`),
-  ...SPEEDS.map(key => `**${DEFAULTS[key].toLocaleString('ko-KR')}/s**`),
-  about.engines.node.replace('>=', ''),
-];
+/** 앱에서 온 것들: 그 말의 메뉴에 나오는 이름, 굵게 적은 처음 값, 필요한 Node.js */
+function appIn(code) {
+  const state = { settings: DEFAULTS, today: 0, shown: true, login: false, barText: true, version: '' };
+  const items = menuOf({ ...state, say: speaker(code) }, {})
+    .flatMap(item => [item, ...(item.submenu ?? [])])
+    .filter(({ label, enabled }) => label && enabled !== false);
+  return [
+    ...items.map(({ label }) => label.replace(/…$| ?[(（].*[)）]$/, '')),
+    ...items.filter(({ type, checked }) => type === 'radio' && checked).map(({ label }) => `**${label}`),
+    ...SPEEDS.map(key => `**${DEFAULTS[key].toLocaleString('ko-KR')}/s**`),
+    about.engines.node.replace('>=', ''),
+  ];
+}
+
+check('앱이 할 줄 아는 말마다 소개 글이 있다', codes.toSorted(), Object.keys(LANGUAGES).toSorted());
 
 const korean = texts[names.indexOf('README.md')];
 names.forEach((name, i) => {
@@ -54,7 +58,7 @@ names.forEach((name, i) => {
   }
   check(
     `${name}: 메뉴 이름과 처음 값이 앱과 같다`,
-    APP.filter(word => !text.includes(word)),
+    appIn(codes[i]).filter(word => !text.includes(word)),
     [],
   );
   check(

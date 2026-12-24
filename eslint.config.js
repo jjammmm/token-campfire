@@ -69,7 +69,7 @@ const both = names('console performance setTimeout clearTimeout setInterval clea
 const node = { ...both, ...names('process') };
 const browser = {
   ...both,
-  ...names('window document localStorage matchMedia devicePixelRatio'),
+  ...names('window document location navigator localStorage matchMedia devicePixelRatio'),
   ...names('ImageData ResizeObserver getComputedStyle'),
 };
 
@@ -80,6 +80,20 @@ export default [
     files: ['app/**/*.js', 'preview/**/*.js'],
     ignores: ['app/watch.js'],
     languageOptions: { globals: browser },
+  },
+  {
+    // 화면에 보이는 말은 한 파일에 모아 두어야 네 말로 보일 수 있다
+    files: ['app/**/*.js', 'system/*.js'],
+    ignores: ['app/words.js'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...['Literal[value=/[가-힣]/]', 'TemplateElement[value.raw=/[가-힣]/]'].map(selector => ({
+          selector,
+          message: '화면에 보이는 말은 app/words.js에 적는다',
+        })),
+      ],
+    },
   },
   {
     files: ['**/*.cjs'],

@@ -16,7 +16,7 @@ A campfire to watch while your AI works. It floats on your Mac or Windows screen
 
 There is no background, just the fire. Click where there is no fire, and the click goes to the window behind it.
 
-On your computer the app is called 토큰멍 (*token-meong*). The name comes from 불멍 (*bul-meong*), the Korean word for gazing into a fire and thinking of nothing. **The app's menu is in Korean only for now**, so this page shows each Korean name together with what it means.
+On your computer the app is called 토큰멍 (*token-meong*). The name comes from 불멍 (*bul-meong*), the Korean word for gazing into a fire and thinking of nothing. The menu and windows follow your computer's language: English, Japanese, Simplified Chinese or Korean.
 
 ## Download
 
@@ -98,14 +98,15 @@ On Windows, the small fire may be tucked away behind the `^` on the right side o
 
 | Menu | Choices (the default is in bold) |
 | --- | --- |
-| 말풍선 숫자 (number in the bubble) | **항상 보기 (always show)**, 마우스를 올렸을 때만 (only when you point at it) |
-| 말풍선 위치 (bubble position) | **모닥불 위 (above the fire)**, 모닥불 아래 (below the fire) |
-| 메뉴 막대 숫자 (number in the menu bar, Mac) | **보이기 (show)**, 숨기기 (hide) |
-| 크기 (size) | 작게 (small), **보통 (medium)**, 크게 (large), 최대 (largest) |
-| 토큰 속도 기준 (token speed settings) | Type in the speeds that bring out the biggest fire (**400/s**), the dragon (**500/s**) and the phoenix (**1,000/s**). You can also stop it from turning into a dragon or a phoenix. |
-| 장면 미리 보기 (preview a scene) | 가장 큰 불 (biggest fire), 용 (dragon), 불사조 (phoenix), 5시간 쉬어서 꺼진 불 (fire gone out), 한도를 다 써서 남은 재 (ashes) |
-| 로그인할 때 자동으로 켜기 (start at login) | On, **off** |
-| 새 버전 확인 (check for a new version) | Opens the download page in your browser. The version you are using is shown here too. |
+| Number in Bubble | **Always Show**, Only on Hover |
+| Bubble Position | **Above the Fire**, Below the Fire |
+| Number in Menu Bar (Mac) | **Show**, Hide |
+| Size | Small, **Medium**, Large, Extra Large |
+| Token Speed Settings | Type in the speeds that bring out the biggest fire (**400/s**), the dragon (**500/s**) and the phoenix (**1,000/s**). You can also stop it from turning into a dragon or a phoenix. |
+| Preview a Scene | Biggest Fire, Dragon, Phoenix, Fire Gone Out, Ashes |
+| Language | **System Default**, 한국어, English, 日本語, 简体中文. If your computer uses another language, the app is in English. |
+| Start at Login | On, **off** |
+| Check for New Version | Opens the download page in your browser. The version you are using is shown here too. |
 
 ## Privacy
 
@@ -115,7 +116,7 @@ To know how many tokens are used, the app has to read the work logs that AI tool
 - **What it takes out**: token counts, when work starts and ends, when the AI last worked, when your limit resets
 - **What it never takes out**: your conversations, file names, project names
 - **What it changes**: nothing. It only reads the logs.
-- **What it sends**: nothing. The app does not connect to the internet. Even "새 버전 확인" (check for a new version) just opens this repository in your browser.
+- **What it sends**: nothing. The app does not connect to the internet. Even "Check for New Version" just opens this repository in your browser.
 
 All of the code is public so that you can check for yourself. The code that reads the logs is all in one file, [app/watch.js](app/watch.js), and the code that blocks the app's internet access is in [main.js](main.js). The comments in the code are in Korean.
 
@@ -139,15 +140,15 @@ The exact token count is recorded when an answer is finished. While the answer i
 
 ### How do I hide it for a while, or quit?
 
-Right-click the campfire and choose "모닥불 숨기기" (hide the campfire) or "종료" (quit).
+Right-click the campfire and choose "Hide Campfire" or "Quit".
 
 ### How do I update it?
 
-Choose "새 버전 확인" (check for a new version) in the menu, and the download page opens. If there is a newer version than the one shown in the menu, download it, quit 토큰멍, and replace the old app with the new one. Your settings are kept.
+Choose "Check for New Version" in the menu, and the download page opens. If there is a newer version than the one shown in the menu, download it, quit 토큰멍, and replace the old app with the new one. Your settings are kept.
 
 ### How do I remove it?
 
-Turn off "로그인할 때 자동으로 켜기" (start at login) in the menu and quit. Then delete 토큰멍 from your Applications folder on a Mac, or the folder that contains `토큰멍.exe` on Windows. Your settings stay in `~/Library/Application Support/토큰멍` on a Mac and in `%APPDATA%\토큰멍` on Windows, and you can delete those too.
+Turn off "Start at Login" in the menu and quit. Then delete 토큰멍 from your Applications folder on a Mac, or the folder that contains `토큰멍.exe` on Windows. Your settings stay in `~/Library/Application Support/토큰멍` on a Mac and in `%APPDATA%\토큰멍` on Windows, and you can delete those too.
 
 ### I want to report a problem
 

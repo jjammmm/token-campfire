@@ -7,8 +7,8 @@ import { setTimeout as wait } from 'node:timers/promises';
 export { wait };
 export const result = { bad: 0 };
 
-/** 운영체제에서 움직임을 줄여 두었어도 보통의 불로 시험하게 하는 깃발. 깃허브의 윈도우 컴퓨터가 그렇다 */
-export const LIVELY = '--force-prefers-no-reduced-motion';
+/** 어느 컴퓨터에서나 똑같이 시험하게 하는 깃발들: 움직임을 줄여 두었어도(깃허브의 윈도우가 그렇다) 보통의 불로, 무슨 말을 쓰든 우리말로 켠다 */
+export const FLAGS = ['--force-prefers-no-reduced-motion', '--lang=ko'];
 
 /** is가 want와 같은지 보고 결과를 한 줄로 적는다 */
 export function check(name, is, want = true, print = console.log) {

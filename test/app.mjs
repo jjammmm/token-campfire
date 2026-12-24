@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import electron from 'electron';
-import { LIVELY, together, until, users } from './kit.mjs';
+import { FLAGS, together, until, users } from './kit.mjs';
 
 const onMac = process.platform === 'darwin';
 const PARTS = [
@@ -15,6 +15,7 @@ const PARTS = [
   { file: 'rest', title: '한도와 쉬는 불' },
   { file: 'google', title: 'Gemini CLI와 Antigravity' },
   { file: 'speeds', title: '토큰 속도 기준 창' },
+  { file: 'words', title: '네 말', flags: ['--lang=ja'] }, // 일본어를 쓰는 컴퓨터에서 켠다
   { file: 'mac', title: '맥에서만 다른 것', skip: !onMac },
   {
     file: 'windows',
@@ -26,7 +27,7 @@ const PARTS = [
 
 async function run({ file, title, env, flags = [] }) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'fire-app-'));
-  const app = spawn(electron, [LIVELY, ...flags, path.join(import.meta.dirname, 'app', `${file}.mjs`)], {
+  const app = spawn(electron, [...FLAGS, ...flags, path.join(import.meta.dirname, 'app', `${file}.mjs`)], {
     env: {
       ...process.env,
       FIRE_HOME: home,

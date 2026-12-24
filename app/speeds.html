@@ -1,23 +1,25 @@
 <!doctype html>
-<html lang="ko">
+<html>
   <head>
     <meta charset="utf-8" />
-    <title>토큰 속도 기준</title>
+    <title data-say="speeds"></title>
+    <link rel="stylesheet" href="words.css" />
     <link rel="stylesheet" href="speeds.css" />
+    <!-- 글은 words.js에 있고, speeds.js가 data-say에 적힌 이름으로 찾아 채운다. 빈 창이 먼저 보이지 않게 그때까지 기다린다 -->
+    <script type="module" src="speeds.js" blocking="render"></script>
   </head>
   <body>
-    <h1>토큰 속도 기준</h1>
-    <canvas id="scene" role="img" aria-label="정한 속도에서 나오는 가장 큰 불, 용, 불사조"></canvas>
+    <h1 data-say="speeds"></h1>
+    <canvas id="scene" role="img"></canvas>
     <main>
       <div id="speeds"></div>
-      <p>불은 속도에 비례해 커지고, 정한 속도에서 가장 커요.</p>
-      <p>용과 불사조는 최근 20초 평균이 정한 속도를 넘으면 나와요.</p>
+      <p data-say="grows"></p>
+      <p data-say="average"></p>
       <p id="note" role="status"></p>
       <footer>
-        <label><input type="checkbox" id="beasts" /> 용과 불사조로 변하기</label>
-        <button type="button" id="reset">기본값으로</button>
+        <label><input type="checkbox" id="beasts" /> <span data-say="beasts"></span></label>
+        <button type="button" id="reset" data-say="reset"></button>
       </footer>
     </main>
-    <script type="module" src="speeds.js"></script>
   </body>
 </html>

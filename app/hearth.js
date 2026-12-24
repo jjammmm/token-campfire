@@ -19,7 +19,7 @@ export class Hearth {
     this.spirit = new Spirit();
     this.keeper = new Keeper(Date.now());
     this.found = new Map(); // 도구마다 기록 폴더가 있는지
-    this.notice = ''; // 문제가 생겼을 때 글자로 알릴 말
+    this.notice = ''; // 문제가 생겼을 때 글자로 알릴 말의 이름 (words.js)
     this.scene = null; // 미리 보는 장면 { kind, left }
     this.wood = 0; // 아직 장작으로 던지지 않은 토큰
     this.tossedAt = 0;
@@ -40,7 +40,7 @@ export class Hearth {
     if (kind === 'r') this.found.set(a, b === '1');
     else if (kind === 't') {
       burner.base = +a;
-      this.notice = [...this.found.values()].some(Boolean) ? '' : '아직 AI가 일한 기록이 없어요';
+      this.notice = [...this.found.values()].some(Boolean) ? '' : 'empty';
     } else if (kind === 't+') burner.base = +a;
     else if (kind === 'n') keeper.recall(+a * 1000);
     else if (kind === 'g') this.begin(a, b);

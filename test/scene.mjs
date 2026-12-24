@@ -175,7 +175,7 @@ check('바뀌는 도중에 떠나면 불사조는 나오지 않는다', fire.bea
   check(
     '기록이 없으면 꺼진 불이고, 까닭을 알려 준다',
     [quiet.fire.mood, quiet.fire.say, quiet.burner.today, quiet.notice],
-    ['out', 'zzz', 1200, '아직 AI가 일한 기록이 없어요'],
+    ['out', 'zzz', 1200, 'empty'],
   );
   quiet.hear(line('g', 1, 'c'));
   live(quiet, 3);

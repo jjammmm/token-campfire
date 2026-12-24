@@ -5,6 +5,7 @@ import { left, levelOf, perSec, short } from './burn.js';
 import { FPS, Hearth } from './hearth.js';
 import { menuOf, pack, press } from './menu.js';
 import { Settings } from './settings.js';
+import { languageOf, speaker } from './words.js';
 
 const { main } = window; // preload.cjs가 놓은 다리
 const canvas = document.getElementById('fire');
@@ -13,6 +14,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const settings = new Settings(localStorage);
 const fire = new Campfire(canvas);
 const hearth = new Hearth(fire, settings, () => calm.matches);
+let say; // 고른 말로 적어 주는 함수
 let shown = true;
 let login = null; // 로그인할 때 자동으로 켜는지. 고를 수 없으면 null
 const barText = await main.call('barText'); // 메뉴 막대에 글자를 놓을 수 있는지
@@ -21,9 +23,10 @@ window.hearth = hearth; // 시험과 개발자 도구에서 들여다보는 손�
 
 function frame() {
   hearth.frame(performance.now(), shown);
-  if (notice.textContent === hearth.notice) return;
-  notice.textContent = hearth.notice;
-  notice.hidden = !hearth.notice;
+  const text = hearth.notice && say(hearth.notice);
+  if (notice.textContent === text) return;
+  notice.textContent = text;
+  notice.hidden = !text;
 }
 
 // ─────────────────────────── 설정: 메뉴에서 고르거나, 다른 창에서 바뀐 것을 따른다
@@ -39,6 +42,15 @@ function dress() {
   canvas.style.height = `${canvas.height * dot}px`;
 }
 
+/** 화면에 보일 말을 정한다 */
+function speak() {
+  const language = languageOf(settings.language, navigator.languages);
+  say = speaker(language);
+  document.documentElement.lang = language;
+  canvas.setAttribute('aria-label', say('fire'));
+  main.call('speak', language);
+}
+
 /** 배율이 다른 모니터로 옮겼으면 점의 크기를 다시 맞춘다 */
 function rescale() {
   const was = dot;
@@ -51,6 +63,7 @@ function change(key, value) {
   const foot = footOf();
   settings.change(key, value);
   dress();
+  if (key === 'language') speak();
   if (key === 'size' || key === 'low') {
     document.body.classList.toggle('hang', key === 'low');
     fit(foot);
@@ -165,7 +178,7 @@ document.addEventListener('mouseleave', () => touch(false));
 
 const items = () =>
   menuOf(
-    { settings, today: hearth.burner.today, shown, login, barText, version },
+    { say, settings, today: hearth.burner.today, shown, login, barText, version },
     {
       change,
       scene: kind => hearth.show(kind),
@@ -204,7 +217,7 @@ function bar(force) {
   main.call('bar', {
     fire: { level: levelOf(burner.rate, settings.full), t: fire.t, mood: fire.mood },
     text,
-    note: `오늘 ${short(burner.today)} 토큰`,
+    note: say('today', short(burner.today)),
     items: pack(items()),
   });
 }
@@ -244,7 +257,7 @@ function retry(kind, why) {
   hearth.burner.clear();
   if (++tries <= 5) setTimeout(listen, 3000 * tries);
   else {
-    hearth.notice = '기록을 읽지 못했어요';
+    hearth.notice = 'unread';
     console.error(kind, why);
   }
 }
@@ -255,6 +268,7 @@ main.on('menu', press);
 main.on('displays', () => {
   if (!grab) settle();
 });
+speak();
 dress();
 await settle();
 await main.call('ignore', true);

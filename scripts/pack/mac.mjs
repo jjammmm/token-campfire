@@ -3,12 +3,14 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { LANGUAGES } from '../../app/words.js';
 import { at } from '../kit.mjs';
 import { about, copyCode, electron } from './code.mjs';
 
 const { productName, version } = about;
 const ID = 'com.tokencampfire.desktop'; // 맥이 앱을 알아보는 이름표라 한번 배포하면 바꾸지 않는다
 const EXE = 'Token Campfire'; // 안쪽 실행 파일 이름. 한글로 하면 서명이 깨진다
+const SPOKEN = Object.keys(LANGUAGES).map(code => `${code.replace('-', '_')}.lproj`); // 할 줄 아는 말. 맥이 이 가운데서 컴퓨터의 언어에 맞는 것을 고른다
 
 export const out = at('dist', `${productName}.app`);
 const inside = (...parts) => path.join(out, 'Contents', ...parts);
@@ -29,10 +31,10 @@ export function build() {
 
 function copyElectron() {
   run('cp', '-cR', path.join(electron, 'Electron.app'), out);
-  // 쓰지 않는 언어와 예제를 뺀다
+  // 할 줄 모르는 말과 예제를 뺀다
   for (const dir of ['Resources', 'Frameworks/Electron Framework.framework/Versions/A/Resources']) {
     for (const file of fs.readdirSync(inside(dir))) {
-      if (!file.endsWith('.lproj') || ['ko.lproj', 'en.lproj'].includes(file)) continue;
+      if (!file.endsWith('.lproj') || SPOKEN.includes(file)) continue;
       fs.rmSync(inside(dir, file), { recursive: true });
     }
   }

@@ -2,11 +2,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Data, NtExecutable, NtExecutableResource, Resource } from 'resedit';
+import { LANGUAGES } from '../../app/words.js';
 import { at } from '../kit.mjs';
 import { about, copyCode, electron } from './code.mjs';
 
 const { productName, version, description } = about;
 const ENGLISH = { lang: 1033, codepage: 1200 }; // Electron이 이름표를 적어 둔 칸
+const SPOKEN = Object.keys(LANGUAGES).map(code => `${code === 'en' ? 'en-US' : code}.pak`); // 할 줄 아는 말
 
 export const out = at('dist', productName);
 const inside = (...parts) => path.join(out, ...parts);
@@ -22,10 +24,10 @@ function copyElectron() {
   fs.cpSync(electron, out, { recursive: true });
   fs.renameSync(inside('electron.exe'), exe);
   fs.renameSync(inside('LICENSE'), inside('LICENSE.electron.txt')); // 나눠 줄 때 함께 넣어야 하는 사용 허락문
-  // 쓰지 않는 언어와 예제를 뺀다
+  // 할 줄 모르는 말과 예제를 뺀다
   fs.rmSync(inside('resources/default_app.asar'));
   for (const file of fs.readdirSync(inside('locales'))) {
-    if (!['ko.pak', 'en-US.pak'].includes(file)) fs.rmSync(inside('locales', file));
+    if (!SPOKEN.includes(file)) fs.rmSync(inside('locales', file));
   }
 }
 

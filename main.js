@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { BrowserWindow, app, ipcMain, screen, session, shell } from 'electron';
+import { speaker } from './app/words.js';
 import about from './package.json' with { type: 'json' };
 import { Bar, buildMenu } from './system/bar.js';
 import * as mac from './system/mac.js';
@@ -79,7 +80,6 @@ function openSpeeds() {
       height,
       x: Math.round(area.x + (area.width - width) / 2),
       y: Math.round(area.y + (area.height - height) / 2),
-      title: '토큰 속도 기준',
       backgroundColor: '#0a191d',
       show: false,
       resizable: false,
@@ -152,6 +152,7 @@ const calls = {
   ignore: on => pet.setIgnoreMouseEvents(on, { forward: true }),
   popup: items => buildMenu(items, press).popup({ window: pet }),
   barText: () => system.barText,
+  speak: language => system.speak(speaker(language), () => speeds?.close()),
   bar: look => bar.show(look),
   speeds: openSpeeds,
   version: () => about.version,
@@ -175,7 +176,7 @@ app.whenReady().then(() => {
   session.defaultSession.webRequest.onBeforeRequest(({ url }, go) =>
     go({ cancel: !/^(file|data|blob|devtools):/.test(url) }),
   );
-  system.start(() => speeds?.close());
+  system.start();
   openPet();
   watchDisplays();
 });

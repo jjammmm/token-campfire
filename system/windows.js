@@ -13,6 +13,9 @@ export const speedsWindow = {
 /** 앱이 준비되면 할 일: 윈도우에서는 앱의 메뉴가 창 안에 나오니 없앤다 */
 export const start = () => Menu.setApplicationMenu(null);
 
+/** 앱의 메뉴를 없앴으니 말이 바뀌어도 할 일이 없다 */
+export const speak = () => {};
+
 /** 창의 종류(petWindow)만으로 되니 할 일이 없다 */
 export const everywhere = () => {};
 export const comeForward = () => {};

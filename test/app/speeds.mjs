@@ -1,20 +1,10 @@
 // '토큰 속도 기준' 창: 메뉴에서 열고, 숫자를 적으면 화면 위의 모닥불이 따른다
 import { DEFAULTS } from '../../app/settings.js';
 import { check, until, wait } from '../kit.mjs';
-import { inside, pick, run, seen, windowOf } from './kit.mjs';
-
-const open = async () => {
-  pick(seen.menu, '토큰 속도 기준').click();
-  const win = await until(() => windowOf('speeds.html'));
-  await until(() => win.isVisible());
-  // 시험하는 동안에는 창이 앞으로 나서지 않으니, 앞에 있는 것처럼 여기게 한다
-  win.webContents.debugger.attach();
-  await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
-  return win;
-};
+import { inside, openSpeeds, pick, run, seen } from './kit.mjs';
 
 run(async pet => {
-  const win = await open();
+  const win = await openSpeeds();
   const js = code => inside(win, code);
   const chosen = () =>
     pet.js(`(({ full, dragon, phoenix, beasts }) => [full, dragon, phoenix, beasts])(hearth.settings)`);
@@ -82,7 +72,7 @@ run(async pet => {
   check('Esc로 닫는다', await until(() => win.isDestroyed()));
   check('적던 값은 닫을 때 정해진다', await becomes([260, dragon, phoenix, true]));
   check('창을 닫아도 모닥불은 계속 탄다', pet.win.isVisible());
-  const again = await open();
+  const again = await openSpeeds();
   check('다시 열면 그 값이 남아 있다', await inside(again, `document.getElementById('full').value`), '260');
   pick(seen.menu, '토큰 속도 기준').click();
   await wait(500);
