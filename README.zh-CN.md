@@ -25,7 +25,7 @@
 | | 文件 | 系统要求 | 测试过的环境 |
 | --- | --- | --- | --- |
 | Mac | [下载 Mac 版](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg)（87MB） | macOS 13 或更高版本，Apple 芯片（M1 或更新） | macOS 26 |
-| Windows | [下载 Windows 版](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip)（142MB） | Windows 10 或更高版本，64 位（x64） | Windows Server 2025（与 Windows 11 基础相同） |
+| Windows | [下载 Windows 版](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip)（143MB） | Windows 10 或更高版本，64 位（x64） | Windows Server 2025（与 Windows 11 基础相同） |
 
 ### 第一次打开
 

@@ -25,7 +25,7 @@ AIに仕事をまかせて待っているあいだに眺める焚き火です。
 | | ファイル | 必要なもの | テストした環境 |
 | --- | --- | --- | --- |
 | Mac | [Mac版をダウンロード](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg)（87MB） | macOS 13以降、Appleシリコン（M1以降） | macOS 26 |
-| Windows | [Windows版をダウンロード](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip)（142MB） | Windows 10以降、64ビット（x64） | Windows Server 2025（Windows 11と同じ土台） |
+| Windows | [Windows版をダウンロード](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip)（143MB） | Windows 10以降、64ビット（x64） | Windows Server 2025（Windows 11と同じ土台） |
 
 ### はじめて開くとき
 
