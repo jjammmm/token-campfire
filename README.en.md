@@ -24,7 +24,7 @@ It's free.
 
 | | File | You need | Tested on |
 | --- | --- | --- | --- |
-| Mac | [Download for Mac](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg) (88MB) | macOS 13 or later, Apple silicon (M1 or later) | macOS 26 |
+| Mac | [Download for Mac](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg) (87MB) | macOS 13 or later, Apple silicon (M1 or later) | macOS 26 |
 | Windows | [Download for Windows](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip) (143MB) | Windows 10 or later, 64-bit (x64) | Windows Server 2025 (same foundation as Windows 11) |
 
 ### Opening it for the first time

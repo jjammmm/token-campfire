@@ -22,7 +22,7 @@ AI에게 일을 맡기고 기다리는 동안 보는 모닥불입니다. 맥이�
 
 | | 파일 | 필요한 것 | 지금까지 시험한 곳 |
 | --- | --- | --- | --- |
-| 맥 | [맥용 내려받기](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg) (88MB) | macOS 13 이상, 애플 칩(M1 이후) | macOS 26 |
+| 맥 | [맥용 내려받기](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg) (87MB) | macOS 13 이상, 애플 칩(M1 이후) | macOS 26 |
 | 윈도우 | [윈도우용 내려받기](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip) (143MB) | 윈도우 10 이상, 64비트(x64) | 윈도우 서버 2025 (윈도우 11과 같은 바탕) |
 
 ### 처음 여는 법
