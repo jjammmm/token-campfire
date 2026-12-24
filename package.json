@@ -1,7 +1,7 @@
 {
   "name": "token-campfire",
   "productName": "토큰멍",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "description": "AI가 토큰을 쓰는 속도만큼 타오르는 픽셀 아트 모닥불",
   "homepage": "https://github.com/jjammmm/token-campfire",
   "license": "GPL-3.0-only",
