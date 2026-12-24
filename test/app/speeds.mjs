@@ -30,6 +30,7 @@ run(async pet => {
   };
   const { full, dragon, phoenix } = DEFAULTS;
 
+  check('시험하는 창이 쓰던 앱의 키보드 입력을 가로채지 않는다', win.isFocused(), false);
   {
     const [inner, bottom] = await js(
       `[innerHeight, document.querySelector('main').getBoundingClientRect().bottom]`,

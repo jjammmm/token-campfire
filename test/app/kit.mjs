@@ -51,8 +51,10 @@ spy(Tray, 'setContextMenu', (_, menu) => {
 spy(Tray, 'popUpContextMenu', () => seen.popups.push(seen.menu), false);
 spy(Menu, 'popup', menu => seen.popups.push(menu), false);
 spy(BrowserWindow, 'setIgnoreMouseEvents', (_, on) => seen.ignore.push(on));
-for (const show of ['show', 'showInactive']) spy(BrowserWindow, show, win => win.setOpacity(0));
-app.focus = () => {}; // 시험하는 동안 쓰던 앱을 가리지 않는다
+spy(BrowserWindow, 'showInactive', win => win.setOpacity(0));
+// 시험하는 동안 앞으로 나서지 않는다. 나서면 보이지 않는 창이 쓰던 앱의 키보드 입력을 가로채고, 그 글자에 시험도 틀어진다
+BrowserWindow.prototype.show = BrowserWindow.prototype.showInactive;
+app.focus = () => {};
 app.getLoginItemSettings = () => ({
   status: loginItem.status, // 맥
   executableWillLaunchAtLogin: loginItem.status === 'enabled', // 윈도우
