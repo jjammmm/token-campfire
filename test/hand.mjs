@@ -4,14 +4,17 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { wait } from './kit.mjs';
 
+const PATIENCE = 30e3; // 답을 기다리는 시간. 가장 오래 걸리는 일도 10초면 끝난다 (ms)
 const shell = (...args) => spawn('pwsh', ['-NoProfile', ...args], { stdio: ['pipe', 'pipe', 'inherit'] });
 const helper = shell('-File', path.join(import.meta.dirname, 'hand.ps1'));
 const answers = readline.createInterface({ input: helper.stdout })[Symbol.asyncIterator]();
 
-/** 한 가지를 시키고 답을 받는다. 할 수 있는 일은 hand.ps1의 맨 아래에 있다 */
+/** 한 가지를 시키고 답을 받는다. 할 수 있는 일은 hand.ps1의 맨 아래에 있다. 드물게 답이 오지 않으면 무엇을 시켰는지 알린다 */
 export async function hand(...order) {
   helper.stdin.write(`${order.join('\t')}\n`);
-  return (await answers.next()).value;
+  const answer = await Promise.race([answers.next(), wait(PATIENCE)]);
+  if (!answer) throw new Error(`손이 답하지 않는다: ${order.join(' ')}`);
+  return answer.value;
 }
 export const letGo = () => helper.kill();
 
