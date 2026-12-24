@@ -1,4 +1,4 @@
-// 맥용 앱(dist/토큰멍.app): 받아 둔 Electron을 복사해 이름표, 아이콘, 코드를 넣고 이 맥에서 쓸 서명을 한다
+// 맥용 앱(dist/토큰멍.app): 받아 둔 Electron을 복사해 이름표, 아이콘, 코드를 넣고 임시로 서명한다
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,7 +83,7 @@ function label() {
 }
 
 function sign() {
-  // 안쪽부터 차례로. 아직은 이 맥에서만 통하는 임시 서명(-)이다
+  // 안쪽부터 차례로. 만든 사람이 적히지 않는 임시 서명(-)이라, 내려받은 맥에서는 처음 열 때 한 번 허락해야 한다
   const core = inside('Frameworks/Electron Framework.framework/Versions/A');
   const list = (dir, end = '') =>
     fs

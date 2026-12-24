@@ -3,7 +3,8 @@
 import os from 'node:os';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
-import { BrowserWindow, app, ipcMain, screen, session } from 'electron';
+import { BrowserWindow, app, ipcMain, screen, session, shell } from 'electron';
+import about from './package.json' with { type: 'json' };
 import { Bar, buildMenu } from './system/bar.js';
 import * as mac from './system/mac.js';
 import * as windows from './system/windows.js';
@@ -153,6 +154,9 @@ const calls = {
   barText: () => system.barText,
   bar: look => bar.show(look),
   speeds: openSpeeds,
+  version: () => about.version,
+  /** 새 버전이 나왔는지는 브라우저로 내려받기 페이지를 열어 본다. 앱은 인터넷을 쓰지 않는다 */
+  news: () => shell.openExternal(`${about.homepage}/releases/latest`),
   /** 로그인할 때 자동으로 켜기. 값을 주면 바꾸고, 지금 켜져 있는지 돌려준다 */
   login(on) {
     if (!app.isPackaged) return null; // 개발용으로 켠 Electron이 등록되지 않게, 더블클릭으로 여는 앱에서만 된다

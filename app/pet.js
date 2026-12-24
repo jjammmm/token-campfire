@@ -16,6 +16,7 @@ const hearth = new Hearth(fire, settings, () => calm.matches);
 let shown = true;
 let login = null; // 로그인할 때 자동으로 켜는지. 고를 수 없으면 null
 const barText = await main.call('barText'); // 메뉴 막대에 글자를 놓을 수 있는지
+const version = await main.call('version');
 window.hearth = hearth; // 시험과 개발자 도구에서 들여다보는 손잡이
 
 function frame() {
@@ -164,11 +165,12 @@ document.addEventListener('mouseleave', () => touch(false));
 
 const items = () =>
   menuOf(
-    { settings, today: hearth.burner.today, shown, login, barText },
+    { settings, today: hearth.burner.today, shown, login, barText, version },
     {
       change,
       scene: kind => hearth.show(kind),
       speeds: () => main.call('speeds'),
+      news: () => main.call('news'),
       quit: () => main.call('quit'),
       async login(on) {
         login = await main.call('login', on);

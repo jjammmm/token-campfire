@@ -2,6 +2,7 @@
 import { screen } from 'electron';
 import { FLOOR, FOOT, GH, GW } from '../../app/art/kit.js';
 import { DEFAULTS, DOTS } from '../../app/settings.js';
+import about from '../../package.json' with { type: 'json' };
 import { check, until, wait } from '../kit.mjs';
 import { alphaOf, app, mouse, pick, run, seen, toggleLogin } from './kit.mjs';
 
@@ -129,6 +130,12 @@ run(async pet => {
   check('처음에는 자동으로 켜지지 않는다', [auto.type, auto.checked], ['checkbox', false]);
   check('로그인할 때 자동으로 켜기를 고를 수 있다', await toggleLogin('enabled', true));
   check('다시 끌 수 있다', await toggleLogin('not-registered', false));
+
+  // ─────────────────────────── 새 버전 확인
+  check('메뉴에 지금 버전이 보인다', menu('새 버전 확인').label, `새 버전 확인 (지금 ${about.version})`);
+  menu('새 버전 확인').click();
+  const page = `${about.homepage}/releases/latest`;
+  check('누르면 브라우저로 내려받기 페이지를 연다', await until(() => seen.opened.at(-1)), page);
 
   // ─────────────────────────── 숨기기
   check('메뉴 막대에 아이콘이 있다', seen.tray.getBounds().width > 10);

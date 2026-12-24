@@ -11,9 +11,9 @@ const SCENES = [
 
 /**
  * 메뉴 항목들. login은 로그인할 때 자동으로 켜는지(고를 수 없으면 null), barText는 메뉴 막대에 글자를 놓을 수 있는지,
- * act는 눌렀을 때 할 일들
+ * version은 이 앱의 버전, act는 눌렀을 때 할 일들
  */
-export function menuOf({ settings, today, shown, login, barText }, act) {
+export function menuOf({ settings, today, shown, login, barText, version }, act) {
   const pick = (label, key, options) => ({
     label,
     submenu: options.map(([text, value]) => ({
@@ -57,6 +57,7 @@ export function menuOf({ settings, today, shown, login, barText }, act) {
     },
     { type: 'separator' },
     ...(login === null ? [] : [auto]),
+    { label: `새 버전 확인 (지금 ${version})`, click: act.news },
     { label: shown ? '모닥불 숨기기' : '모닥불 보이기', click: act.toggle },
     { label: '종료', click: act.quit },
   ];
