@@ -1,5 +1,7 @@
-// 브라우저 없이 불을 그리는 도구들: 가짜 캔버스, PNG 만들기, 여러 장면을 붙이는 종이
+// 브라우저 없이 그림을 다루는 도구들: 가짜 캔버스, PNG 만들고 읽기, 점 키우기, 여러 장면을 붙이는 종이
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { GH, GW } from '../app/art/kit.js';
@@ -52,6 +54,36 @@ export function png(w, h, dots, bytes = 3) {
     chunk('IDAT', zlib.deflateSync(raw, { level: 6 })),
     chunk('IEND', Buffer.alloc(0)),
   ]);
+}
+
+/** PNG의 점들(점 하나는 4바이트). 그림 프로그램마다 PNG를 다르게 적으니 맥의 sips로 풀어서 읽는다. 맥에서만 된다 */
+export function readDots(file) {
+  const plain = path.join(os.tmpdir(), `dots-${process.pid}.bmp`);
+  execFileSync('sips', ['-s', 'format', 'bmp', file, '--out', plain]);
+  const data = fs.readFileSync(plain);
+  fs.rmSync(plain);
+  const [start, w, lines] = [10, 18, 22].map(i => data.readInt32LE(i)); // 줄 수가 음수면 윗줄부터 적혀 있다
+  const h = Math.abs(lines);
+  const bytes = data.readUInt16LE(28) / 8;
+  const line = Math.ceil((w * bytes) / 4) * 4; // 한 줄의 길이는 4의 배수로 맞춰져 있다
+  const dots = Buffer.alloc(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const y = Math.floor(i / w);
+    const from = start + (lines < 0 ? y : h - 1 - y) * line + (i % w) * bytes;
+    dots.set([data[from + 2], data[from + 1], data[from], 255], i * 4); // 파랑, 초록, 빨강 순서로 적혀 있다
+  }
+  return { w, h, dots };
+}
+
+/** 너비가 w인 그림의 점 하나하나를 k×k픽셀로 키운다. 점 하나는 4바이트 */
+export function grow(dots, w, k) {
+  const out = Buffer.alloc(dots.length * k * k);
+  for (let i = 0; i < out.length / 4; i++) {
+    const [x, y] = [i % (w * k), Math.floor(i / (w * k))].map(n => Math.floor(n / k));
+    const from = (y * w + x) * 4;
+    dots.copy(out, i * 4, from, from + 4);
+  }
+  return out;
 }
 
 const PAPER = { light: [247, 247, 245], dark: [24, 27, 32], night: [13, 33, 39], mid: [128, 140, 150] };

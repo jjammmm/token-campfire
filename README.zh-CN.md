@@ -24,7 +24,7 @@
 
 | | 文件 | 系统要求 | 测试过的环境 |
 | --- | --- | --- | --- |
-| Mac | [下载 Mac 版](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg)（87MB） | macOS 13 或更高版本，Apple 芯片（M1 或更新） | macOS 26 |
+| Mac | [下载 Mac 版](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg)（88MB） | macOS 13 或更高版本，Apple 芯片（M1 或更新） | macOS 26 |
 | Windows | [下载 Windows 版](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip)（143MB） | Windows 10 或更高版本，64 位（x64） | Windows Server 2025（与 Windows 11 基础相同） |
 
 ### 第一次打开
@@ -33,7 +33,7 @@
 
 **Mac**
 
-1. 打开下载的文件，把“토큰멍”拖到旁边的“응용 프로그램”文件夹。它就是你的“应用程序”文件夹。
+1. 打开下载的文件，按箭头方向把“토큰멍”拖到“Applications”文件夹。它就是你的“应用程序”文件夹。
 2. 在“应用程序”文件夹里打开“토큰멍”。弹出“未打开‘토큰멍’”的窗口时，点击“完成”。
 3. 进入“系统设置”的“隐私与安全性”，点击靠下位置的“仍要打开”。如果弹出窗口再次询问是否打开，同样点击“仍要打开”，再用密码或指纹确认。做完第 2 步后，“系统设置”里的这个按钮会显示大约一个小时。
 

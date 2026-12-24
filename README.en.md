@@ -24,7 +24,7 @@ It's free.
 
 | | File | You need | Tested on |
 | --- | --- | --- | --- |
-| Mac | [Download for Mac](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg) (87MB) | macOS 13 or later, Apple silicon (M1 or later) | macOS 26 |
+| Mac | [Download for Mac](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg) (88MB) | macOS 13 or later, Apple silicon (M1 or later) | macOS 26 |
 | Windows | [Download for Windows](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip) (143MB) | Windows 10 or later, 64-bit (x64) | Windows Server 2025 (same foundation as Windows 11) |
 
 ### Opening it for the first time
@@ -33,7 +33,7 @@ The app isn't signed (a signature is how a computer checks who made an app), so 
 
 **Mac**
 
-1. Open the downloaded file and drag 토큰멍 onto the "응용 프로그램" folder next to it. That is your Applications folder.
+1. Open the downloaded file and follow the arrow: drag 토큰멍 onto the "Applications" folder.
 2. Open 토큰멍 from your Applications folder. When a window says it was not opened, click "Done".
 3. In System Settings, go to "Privacy & Security", scroll down and click "Open Anyway". If a window asks once more whether to open it, click "Open Anyway" there too, then confirm with your password or Touch ID. The button in System Settings stays there for about an hour after step 2.
 

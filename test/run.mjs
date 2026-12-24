@@ -11,6 +11,7 @@ const PARTS = [
   ['장면', here('scene.mjs')],
   ['불 넓이 비례', here('area.mjs')],
   ['소개 글', here('readme.mjs')],
+  ['설치 화면', here('installer.mjs')],
   ['코드 검사', tool('eslint/bin/eslint.js'), '.'],
   ['코드 모양', tool('prettier/bin/prettier.cjs'), '--check', '.'],
 ];

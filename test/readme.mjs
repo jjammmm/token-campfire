@@ -5,6 +5,7 @@ import { menuOf } from '../app/menu.js';
 import { DEFAULTS, SPEEDS } from '../app/settings.js';
 import { LANGUAGES, speaker } from '../app/words.js';
 import about from '../package.json' with { type: 'json' };
+import { FOLDER } from '../scripts/pack/installer.mjs';
 import { check, result } from './kit.mjs';
 
 const root = path.join(import.meta.dirname, '..');
@@ -34,7 +35,7 @@ const slug = title =>
     .replace(/[^\p{L}\p{M}\p{N} _-]/gu, '')
     .replaceAll(' ', '-');
 
-/** 앱에서 온 것들: 그 말의 메뉴에 나오는 이름, 굵게 적은 처음 값, 필요한 Node.js */
+/** 앱에서 온 것들: 그 말의 메뉴에 나오는 이름, 굵게 적은 처음 값, 필요한 Node.js, 설치 화면의 폴더 */
 function appIn(code) {
   const state = { settings: DEFAULTS, today: 0, shown: true, login: false, barText: true, version: '' };
   const items = menuOf({ ...state, say: speaker(code) }, {})
@@ -45,6 +46,7 @@ function appIn(code) {
     ...items.filter(({ type, checked }) => type === 'radio' && checked).map(({ label }) => `**${label}`),
     ...SPEEDS.map(key => `**${DEFAULTS[key].toLocaleString('ko-KR')}/s**`),
     about.engines.node.replace('>=', ''),
+    FOLDER,
   ];
 }
 

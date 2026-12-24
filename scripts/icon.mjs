@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { mini } from '../app/art/mini.js';
-import { at, png } from './kit.mjs';
+import { at, grow, png, readDots } from './kit.mjs';
 
 const N = 64;
 
@@ -60,21 +60,9 @@ function cover(size, margin) {
   return out;
 }
 
-/** n×n점 그림을 size×size픽셀로 키운다 */
-function grow(dots, n, size) {
-  const out = Buffer.alloc(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const from = (Math.floor((y * n) / size) * n + Math.floor((x * n) / size)) * 4;
-      dots.copy(out, (y * size + x) * 4, from, from + 4);
-    }
-  }
-  return out;
-}
-
 /** 둥근 네모로 오린 그림 */
 function big(size, margin) {
-  const out = grow(art, N, size);
+  const out = grow(art.dots, N, size / N);
   cover(size, margin).forEach((on, i) => {
     out[i * 4 + 3] = Math.round(on * 255);
   });
@@ -83,24 +71,7 @@ function big(size, margin) {
 
 /** 바탕이 없는 작은 모닥불. n점을 zoom배로 */
 const small = (n, zoom) =>
-  png(n * zoom, n * zoom, grow(Buffer.from(mini(0.8, 3, 'fire', n).buffer), n, n * zoom), 4);
-
-/** art.png의 점들. 그림 프로그램마다 PNG를 다르게 적으니, 맥의 sips로 풀어서 읽는다 */
-function readArt() {
-  const file = path.join(work, 'art.bmp');
-  execFileSync('sips', ['-s', 'format', 'bmp', at('icon/art.png'), '--out', file]);
-  const data = fs.readFileSync(file);
-  const [start, width, height] = [10, 18, 22].map(i => data.readInt32LE(i));
-  const bytes = data.readUInt16LE(28) / 8; // 점 하나의 크기
-  if (width !== N || Math.abs(height) !== N) throw new Error(`art.png는 ${N}×${N}이어야 합니다`);
-  const dots = Buffer.alloc(N * N * 4);
-  for (let i = 0; i < N * N; i++) {
-    const y = Math.floor(i / N);
-    const from = start + ((height < 0 ? y : N - 1 - y) * N + (i % N)) * bytes;
-    dots.set([data[from + 2], data[from + 1], data[from], 255], i * 4); // 파랑, 초록, 빨강 순서로 적혀 있다
-  }
-  return dots;
-}
+  png(n * zoom, n * zoom, grow(Buffer.from(mini(0.8, 3, 'fire', n).buffer), n, zoom), 4);
 
 function forMac() {
   const set = path.join(work, 'app.iconset');
@@ -137,8 +108,9 @@ function forWindows() {
   fs.writeFileSync(at('icon/app.ico'), Buffer.concat([head, ...pictures.map(([, data]) => data)]));
 }
 
+const art = readDots(at('icon/art.png'));
+if (art.w !== N || art.h !== N) throw new Error(`art.png는 ${N}×${N}이어야 합니다`);
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'icon-'));
-const art = readArt();
 forMac();
 forWindows();
 fs.rmSync(work, { recursive: true });

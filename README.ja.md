@@ -24,7 +24,7 @@ AIに仕事をまかせて待っているあいだに眺める焚き火です。
 
 | | ファイル | 必要なもの | テストした環境 |
 | --- | --- | --- | --- |
-| Mac | [Mac版をダウンロード](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg)（87MB） | macOS 13以降、Appleシリコン（M1以降） | macOS 26 |
+| Mac | [Mac版をダウンロード](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg)（88MB） | macOS 13以降、Appleシリコン（M1以降） | macOS 26 |
 | Windows | [Windows版をダウンロード](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip)（143MB） | Windows 10以降、64ビット（x64） | Windows Server 2025（Windows 11と同じ土台） |
 
 ### はじめて開くとき
@@ -33,7 +33,7 @@ AIに仕事をまかせて待っているあいだに眺める焚き火です。
 
 **Mac**
 
-1. ダウンロードしたファイルを開き、「토큰멍」を隣の「응용 프로그램」フォルダにドラッグします。これが「アプリケーション」フォルダです。
+1. ダウンロードしたファイルを開き、矢印のとおりに「토큰멍」を「Applications」フォルダにドラッグします。これが「アプリケーション」フォルダです。
 2. 「アプリケーション」フォルダから「토큰멍」を開きます。「“토큰멍”は開いていません」というウィンドウが出たら、「完了」をクリックします。
 3. 「システム設定」の「プライバシーとセキュリティ」を開き、下のほうにある「このまま開く」をクリックします。開くかどうかをもう一度たずねるウィンドウが出たら、そこでも「このまま開く」をクリックし、パスワードか指紋で確認します。「システム設定」のボタンは、2の操作から1時間ほど表示されます。
 

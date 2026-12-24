@@ -22,7 +22,7 @@ AI에게 일을 맡기고 기다리는 동안 보는 모닥불입니다. 맥이�
 
 | | 파일 | 필요한 것 | 지금까지 시험한 곳 |
 | --- | --- | --- | --- |
-| 맥 | [맥용 내려받기](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg) (87MB) | macOS 13 이상, 애플 칩(M1 이후) | macOS 26 |
+| 맥 | [맥용 내려받기](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-mac.dmg) (88MB) | macOS 13 이상, 애플 칩(M1 이후) | macOS 26 |
 | 윈도우 | [윈도우용 내려받기](https://github.com/jjammmm/token-campfire/releases/latest/download/token-campfire-windows.zip) (143MB) | 윈도우 10 이상, 64비트(x64) | 윈도우 서버 2025 (윈도우 11과 같은 바탕) |
 
 ### 처음 여는 법
@@ -31,7 +31,7 @@ AI에게 일을 맡기고 기다리는 동안 보는 모닥불입니다. 맥이�
 
 **맥**
 
-1. 내려받은 파일을 열고, 토큰멍을 '응용 프로그램' 폴더로 끌어 놓습니다.
+1. 내려받은 파일을 열고, 화살표를 따라 토큰멍을 'Applications' 폴더로 끌어 놓습니다. 맥의 응용 프로그램 폴더입니다.
 2. 응용 프로그램 폴더에서 토큰멍을 엽니다. 열지 않았다는 창이 뜨면 '완료'를 누릅니다.
 3. 시스템 설정의 '개인정보 보호 및 보안'으로 가서, 아래쪽에 있는 '그래도 열기'를 누릅니다. 열지 묻는 창이 한 번 더 뜨면 거기서도 '그래도 열기'를 누르고, 암호나 지문으로 확인합니다. 시스템 설정의 단추는 2번을 하고 나서 한 시간쯤 보입니다.
 
