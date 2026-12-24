@@ -29,7 +29,7 @@ It's free.
 
 ### Opening it for the first time
 
-The app isn't signed yet (a signature is how a computer checks who made an app), so your computer blocks it the first time you open it. If you downloaded the file from this page, you can open it like this.
+The app isn't signed (a signature is how a computer checks who made an app), so your computer blocks it the first time you open it. If you downloaded the file from this page, you can open it like this.
 
 **Mac**
 
@@ -144,7 +144,7 @@ Right-click the campfire and choose "Hide Campfire" or "Quit".
 
 ### How do I update it?
 
-Choose "Check for New Version" in the menu, and the download page opens. If there is a newer version than the one shown in the menu, download it, quit 토큰멍, and replace the old app with the new one. Your settings are kept.
+Choose "Check for New Version" in the menu, and the download page opens. If there is a newer version than the one shown in the menu, download it, quit 토큰멍, and replace the old app with the new one. Your settings are kept. The new version may be blocked the first time too. If it is, follow the steps in [Opening it for the first time](#opening-it-for-the-first-time) again.
 
 ### How do I remove it?
 
